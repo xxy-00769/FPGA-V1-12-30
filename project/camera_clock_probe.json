@@ -1,0 +1,13 @@
+{
+  "name": "FPGA_v1",
+  "top": "camera_clock_probe",
+  "part": {
+    "family": "Logos",
+    "device": "PGL50H",
+    "speedgrade": "-6",
+    "package": "FBG484"
+  },
+  "sources": ["rtl/diagnostics/camera_clock_probe.v"],
+  "constraints": ["constraints/diagnostics/camera_clock_probe.fdc"],
+  "scope": "Offline dedicated clock topology only. No camera connections, electrical acceptance, actual PCLK frequency, input delays, full-design timing or bitstream."
+}

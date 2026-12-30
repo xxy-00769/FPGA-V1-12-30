@@ -1,0 +1,18 @@
+{
+  "name": "FPGA_v1",
+  "top": "hdmi_clock_forward_probe",
+  "part": {
+    "family": "Logos",
+    "device": "PGL50H",
+    "speedgrade": "-6",
+    "package": "FBG484"
+  },
+  "sources": [
+    "rtl/clock_reset/reset_sync.v",
+    "rtl/display/video_scan_timing.v",
+    "rtl/display/hdmi_test_pattern.v",
+    "rtl/diagnostics/hdmi_clock_forward_probe.v"
+  ],
+  "constraints": ["constraints/diagnostics/hdmi_clock_forward_probe.fdc"],
+  "scope": "Offline direct PLL to M22 routing experiment with an internal 1080p raster and R17 held low. Not an HDMI candidate; no RGB output, I2C, camera, DDR or bitstream."
+}

@@ -1,0 +1,17 @@
+{
+  "name": "FPGA_v1",
+  "top": "camera_ov5640_init",
+  "part": {
+    "family": "Logos",
+    "device": "PGL50H",
+    "speedgrade": "-6",
+    "package": "FBG484"
+  },
+  "sources": [
+    "rtl/capture/camera_sccb_master.v",
+    "rtl/capture/camera_ov5640_profile.v",
+    "rtl/capture/camera_ov5640_init.v"
+  ],
+  "constraints": [],
+  "scope": "S2.2b isolated OV5640 initializer; external startup-ready prerequisite only, no board power/reset/XCLK generation, physical cameras, DDR, display or timing signoff."
+}

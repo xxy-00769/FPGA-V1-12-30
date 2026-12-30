@@ -1,0 +1,13 @@
+{
+  "name": "FPGA_v1",
+  "top": "frame_row_reader",
+  "part": {
+    "family": "Logos",
+    "device": "PGL50H",
+    "speedgrade": "-6",
+    "package": "FBG484"
+  },
+  "sources": ["rtl/memory/frame_row_reader.v"],
+  "constraints": [],
+  "scope": "DDR-clock display row read client; Compile/Synthesize only. No display CDC, row cache, DDR PHY/model or board integration."
+}

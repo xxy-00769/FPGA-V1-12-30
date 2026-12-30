@@ -1,0 +1,1 @@
+def_route -prior_net {u_DDR3_50H/ddrphy_ioclk_gate} -load {u_DDR3_50H/u_ipsxb_ddrphy_pll_0/u_pll_e3/goppll:CLKOUT0_SYN; u_DDR3_50H/u_ipsxb_ddrphy_pll_1/u_pll_e3/goppll:CLKOUT0_SYN; }

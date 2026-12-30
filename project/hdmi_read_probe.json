@@ -1,0 +1,17 @@
+{
+  "name": "FPGA_v1",
+  "top": "ms7210_read_probe",
+  "part": {
+    "family": "Logos",
+    "device": "PGL50H",
+    "speedgrade": "-6",
+    "package": "FBG484"
+  },
+  "sources": [
+    "rtl/clock_reset/reset_sync.v",
+    "rtl/capture/camera_sccb_master.v",
+    "rtl/display/ms7210_read_probe.v"
+  ],
+  "constraints": [],
+  "scope": "Internal read-only MS7210 profile probe. No output configuration, PLL, pad timing, or board operation."
+}

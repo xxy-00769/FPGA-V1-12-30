@@ -1,0 +1,18 @@
+{
+  "name": "FPGA_v1",
+  "top": "hdmi_clock_forward_27_probe",
+  "part": {
+    "family": "Logos",
+    "device": "PGL50H",
+    "speedgrade": "-6",
+    "package": "FBG484"
+  },
+  "sources": [
+    "rtl/clock_reset/reset_sync.v",
+    "rtl/display/video_scan_timing.v",
+    "rtl/display/hdmi_test_pattern.v",
+    "rtl/diagnostics/hdmi_clock_forward_probe.v"
+  ],
+  "constraints": ["constraints/diagnostics/hdmi_clock_forward_27_probe.fdc"],
+  "scope": "Offline K21 27 MHz to PLL to M22 routing trial. R17 is held low. No RGB output, I2C, camera, DDR, verified board oscillator or bitstream."
+}

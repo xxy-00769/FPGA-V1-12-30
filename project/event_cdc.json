@@ -1,0 +1,20 @@
+{
+  "name": "FPGA_v1",
+  "top": "camera_event_cdc",
+  "part": {
+    "family": "Logos",
+    "device": "PGL50H",
+    "speedgrade": "-6",
+    "package": "FBG484"
+  },
+  "sources": [
+    "rtl/clock_reset/reset_sync.v",
+    "rtl/cdc/cdc_bit_sync.v",
+    "vendor/event_fifo/ipml_sdpram_v1_13_event_fifo.v",
+    "vendor/event_fifo/ipml_fifo_ctrl_v1_14_event_fifo.v",
+    "vendor/event_fifo/ipml_fifo_v1_14_event_fifo.v",
+    "rtl/capture/camera_event_cdc.v"
+  ],
+  "constraints": [],
+  "scope": "S3.1 isolated tentative-event CDC. Logos DRM FIFO 1.14 with 128-bit words and 512 entries preserves combined end/start events and all IDs. Fail-stop overflow/cancel until explicit shared reset; not DDR, full-frame publication, physical CDC/timing or board signoff. No capture frontend or board integration."
+}

@@ -1,0 +1,12 @@
+# Local build outputs and archives.
+/build_runs/
+/tmp/
+/archive/
+/releases/
+__pycache__/
+*.pyc
+
+# Restore from authorized local copies, not from Git.
+/vendor/
+/bringup/official_cam0/
+/bringup/official_cam1/

@@ -1,0 +1,37 @@
+# Offline pad/topology experiment. No qualified MS7210 external timing model.
+define_attribute {p:sys_clk} {PAP_IO_DIRECTION} {INPUT}
+define_attribute {p:sys_clk} {PAP_IO_LOC} {P20}
+define_attribute {p:sys_clk} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:sys_clk} {PAP_IO_STANDARD} {LVCMOS33}
+define_attribute {p:sys_clk} {PAP_IO_NONE} {TRUE}
+define_attribute {p:probe_led} {PAP_IO_DIRECTION} {OUTPUT}
+define_attribute {p:probe_led} {PAP_IO_LOC} {B2}
+define_attribute {p:probe_led} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:probe_led} {PAP_IO_STANDARD} {LVCMOS33}
+define_attribute {p:probe_led} {PAP_IO_DRIVE} {4}
+define_attribute {p:probe_led} {PAP_IO_NONE} {TRUE}
+define_attribute {p:probe_led} {PAP_IO_SLEW} {SLOW}
+define_attribute {p:hdmi_pclk} {PAP_IO_DIRECTION} {OUTPUT}
+define_attribute {p:hdmi_pclk} {PAP_IO_LOC} {M22}
+define_attribute {p:hdmi_pclk} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:hdmi_pclk} {PAP_IO_STANDARD} {LVCMOS33}
+define_attribute {p:hdmi_pclk} {PAP_IO_DRIVE} {8}
+define_attribute {p:hdmi_pclk} {PAP_IO_NONE} {TRUE}
+define_attribute {p:hdmi_pclk} {PAP_IO_SLEW} {FAST}
+define_attribute {p:rstn_out} {PAP_IO_DIRECTION} {OUTPUT}
+define_attribute {p:rstn_out} {PAP_IO_LOC} {R17}
+define_attribute {p:rstn_out} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:rstn_out} {PAP_IO_STANDARD} {LVCMOS33}
+define_attribute {p:rstn_out} {PAP_IO_DRIVE} {8}
+define_attribute {p:rstn_out} {PAP_IO_NONE} {TRUE}
+define_attribute {p:rstn_out} {PAP_IO_SLEW} {FAST}
+define_attribute {n:sys_clk} {PAP_CLOCK_DEDICATED_ROUTE} {TRUE}
+define_attribute {n:hdmi_pclk} {PAP_CLOCK_DEDICATED_ROUTE} {TRUE}
+define_attribute {n:pix_clk} {PAP_CLOCK_DEDICATED_ROUTE} {TRUE}
+create_clock -name probe_ref -period 20.000 [get_ports {sys_clk}]
+create_generated_clock -name probe_pixel -source [get_ports {sys_clk}] \
+    -master_clock [get_clocks {probe_ref}] -multiply_by 95 -divide_by 32 \
+    [get_pins {u_pll/CLKOUT0}]
+# Identify the forwarded output clock independently of external data delays.
+create_generated_clock -name probe_m22 -source [get_pins {u_pll/CLKOUT0}] \
+    -master_clock [get_clocks {probe_pixel}] -divide_by 1 [get_ports {hdmi_pclk}]

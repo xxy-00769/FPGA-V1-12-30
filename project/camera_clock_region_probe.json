@@ -1,0 +1,13 @@
+{
+  "name": "FPGA_v1",
+  "top": "camera_clock_region_probe",
+  "part": {
+    "family": "Logos",
+    "device": "PGL50H",
+    "speedgrade": "-6",
+    "package": "FBG484"
+  },
+  "sources": ["rtl/diagnostics/camera_clock_region_probe.v"],
+  "constraints": ["constraints/diagnostics/camera_clock_probe.fdc"],
+  "scope": "Offline dedicated clock topology only: front global buffer, rear regional buffer. No physical IO operation, measured PCLK, full-design timing or bitstream."
+}

@@ -1,0 +1,13 @@
+{
+  "name": "FPGA_v1",
+  "top": "frame_slot_owner",
+  "part": {
+    "family": "Logos",
+    "device": "PGL50H",
+    "speedgrade": "-6",
+    "package": "FBG484"
+  },
+  "sources": ["rtl/memory/frame_slot_owner.v"],
+  "constraints": [],
+  "scope": "S3.3a single-clock, per-camera double-buffer ownership. Compile/Synthesize only; no real DDR commit, board IO or display CDC."
+}

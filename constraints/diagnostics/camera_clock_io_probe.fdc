@@ -1,0 +1,5 @@
+# Additional dedicated-route requirements for the offline I/O bridge trial.
+define_attribute {n:rear_io_clk} {PAP_CLOCK_DEDICATED_ROUTE} {TRUE}
+define_attribute {n:rear_div_clk} {PAP_CLOCK_DEDICATED_ROUTE} {TRUE}
+create_generated_clock -name rear_io_div_probe_clk -source [get_ports {cmos2_pclk}] \
+    [get_pins {rear_io_div/CLKDIVOUT}] -master_clock [get_clocks {rear_probe_clk}] -divide_by 2

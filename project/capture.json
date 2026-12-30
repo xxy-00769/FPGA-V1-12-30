@@ -1,0 +1,15 @@
+{
+  "name": "FPGA_v1",
+  "top": "camera_dvp_rx",
+  "part": {
+    "family": "Logos",
+    "device": "PGL50H",
+    "speedgrade": "-6",
+    "package": "FBG484"
+  },
+  "sources": [
+    "rtl/capture/camera_dvp_rx.v"
+  ],
+  "constraints": [],
+  "scope": "S2.1 isolated DVP receiver only; no board pins or timing signoff, DDR, SCCB or hardware integration."
+}

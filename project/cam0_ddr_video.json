@@ -1,0 +1,40 @@
+{
+  "name": "FPGA_v1",
+  "top": "cam0_ddr_video",
+  "part": {
+    "family": "Logos",
+    "device": "PGL50H",
+    "speedgrade": "-6",
+    "package": "FBG484"
+  },
+  "sources": [
+    "rtl/clock_reset/reset_sync.v",
+    "rtl/cdc/cdc_bit_sync.v",
+    "rtl/capture/camera_dvp_rx.v",
+    "rtl/capture/camera_event_cdc.v",
+    "rtl/capture/camera_stream_watchdog.v",
+    "rtl/capture/cam0_ddr_capture.v",
+    "vendor/event_fifo/ipml_fifo_v1_14_event_fifo.v",
+    "vendor/event_fifo/ipml_fifo_ctrl_v1_14_event_fifo.v",
+    "vendor/event_fifo/ipml_sdpram_v1_13_event_fifo.v",
+    "rtl/memory/ddr_session_guard.v",
+    "rtl/memory/frame_slot_owner.v",
+    "rtl/memory/rgb565_beat_pack.v",
+    "rtl/memory/frame_burst_writer.v",
+    "rtl/memory/ddr_burst_arbiter.v",
+    "rtl/memory/ddr_native_burst.v",
+    "rtl/memory/camera_frame_ingress.v",
+    "rtl/memory/dual_camera_frame_store.v",
+    "rtl/memory/frame_row_reader.v",
+    "rtl/memory/display_row_mailbox.v",
+    "rtl/display/video_scan_timing.v",
+    "rtl/display/display_frame_stats.v",
+    "rtl/display/dual_camera_scanout.v",
+    "rtl/display/dual_camera_video_core.v",
+    "rtl/diagnostics/ddr_test_pattern_source.v",
+    "rtl/display/hdmi_sdr_launch.v",
+    "rtl/display/cam0_ddr_video.v"
+  ],
+  "constraints": [],
+  "scope": "Internal CAM0 native 720p integration, Compile/Synthesize only. No PHY, physical proof providers, transmitter, pad mapping or CDC/timing signoff."
+}

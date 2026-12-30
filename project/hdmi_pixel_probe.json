@@ -1,0 +1,18 @@
+{
+  "name": "FPGA_v1",
+  "top": "hdmi_pixel_probe",
+  "part": {
+    "family": "Logos",
+    "device": "PGL50H",
+    "speedgrade": "-6",
+    "package": "FBG484"
+  },
+  "sources": [
+    "rtl/clock_reset/reset_sync.v",
+    "rtl/display/video_scan_timing.v",
+    "rtl/display/hdmi_test_pattern.v",
+    "rtl/diagnostics/hdmi_pixel_probe.v"
+  ],
+  "constraints": ["constraints/diagnostics/hdmi_pixel_probe.fdc"],
+  "scope": "Offline P20 PLL, dedicated pixel clock and internal raster. Only P20 reference and B2 observation pin. No HDMI chip, camera, DDR or bitstream."
+}

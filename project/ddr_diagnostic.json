@@ -1,0 +1,25 @@
+{
+  "name": "FPGA_v1",
+  "top": "ddr_diagnostic_top",
+  "part": {
+    "family": "Logos",
+    "device": "PGL50H",
+    "speedgrade": "-6",
+    "package": "FBG484"
+  },
+  "sources": [
+    "rtl/clock_reset/power_on_reset.v",
+    "rtl/clock_reset/reset_sync.v",
+    "rtl/cdc/cdc_bit_sync.v",
+    "rtl/memory/ddr_native_burst.v",
+    "rtl/memory/ddr_readback_probe.v",
+    "rtl/memory/ddr_diagnostic.v",
+    "rtl/board/ddr_diagnostic_top.v",
+    "vendor/DDR3_50H/DDR3_50H.idf"
+  ],
+  "constraints": [
+    "constraints/mes50hp_pins.fdc",
+    "constraints/mes50hp_clocks.fdc"
+  ],
+  "scope": "DDR-only offline candidate. Reuses unchanged S1 board pins/PHY; timing, physical DDR, CDC and board operation are not signed off."
+}

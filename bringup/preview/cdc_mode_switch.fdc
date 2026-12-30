@@ -1,0 +1,6 @@
+# CAM0 comparison: only the four unrelated-clock single-bit first stages.
+# The second stages, PCLK abort/ACK pipeline, resets and RAM data stay timed.
+set_false_path -setup -hold -from [get_pins {preview.publish/CLK}] -to [get_cells -hierarchical -hsc / -regexp {^preview/ready_sync/stage0$}]
+set_false_path -setup -hold -from [get_pins {preview.display_page/CLK}] -to [get_cells -hierarchical -hsc / -regexp {^preview/ack_sync/stage0$}]
+set_false_path -setup -hold -from [get_pins {mode_diag.controller.capture_grant/CLK}] -to [get_cells -hierarchical -hsc / -regexp {^grant_sync/stage0$}]
+set_false_path -setup -hold -from [get_pins {mode_diag.controller.capture_applied/CLK}] -to [get_cells -hierarchical -hsc / -regexp {^mode_diag/controller/applied_sync/stage0$}]

@@ -1,0 +1,13 @@
+{
+  "name": "FPGA_v1",
+  "top": "ddr_native_burst",
+  "part": {
+    "family": "Logos",
+    "device": "PGL50H",
+    "speedgrade": "-6",
+    "package": "FBG484"
+  },
+  "sources": ["rtl/memory/ddr_native_burst.v"],
+  "constraints": [],
+  "scope": "S3.2a isolated serialized HMIC_S user port transport. Compile/Synthesize only; bus signals are not package IO. No DDR IP simulation, write visibility, frame publication or board integration."
+}

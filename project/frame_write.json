@@ -1,0 +1,13 @@
+{
+  "name": "FPGA_v1",
+  "top": "frame_burst_writer",
+  "part": {
+    "family": "Logos",
+    "device": "PGL50H",
+    "speedgrade": "-6",
+    "package": "FBG484"
+  },
+  "sources": ["rtl/memory/frame_burst_writer.v"],
+  "constraints": [],
+  "scope": "S3.3c per-camera write burst planner and transport accounting. Compile/Synthesize only; no physical address validation, controller fence or board IO."
+}

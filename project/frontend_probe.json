@@ -1,0 +1,25 @@
+{
+  "name": "FPGA_v1",
+  "top": "camera_frontend_probe",
+  "part": {
+    "family": "Logos",
+    "device": "PGL50H",
+    "speedgrade": "-6",
+    "package": "FBG484"
+  },
+  "sources": [
+    "rtl/clock_reset/reset_sync.v",
+    "rtl/cdc/cdc_bit_sync.v",
+    "rtl/capture/camera_startup_ctrl.v",
+    "rtl/capture/camera_sccb_master.v",
+    "rtl/capture/camera_ov5640_profile.v",
+    "rtl/capture/camera_ov5640_init.v",
+    "rtl/capture/camera_capture_ctrl.v",
+    "rtl/capture/camera_dvp_rx.v",
+    "rtl/capture/camera_stream_watchdog.v",
+    "rtl/capture/camera_frontend.v",
+    "rtl/capture/camera_frontend_probe.v"
+  ],
+  "constraints": [],
+  "scope": "S2.4c isolated single-camera mapping/observation shell. Normal IO insertion, all frontend outputs observable through separate live ctrl/PCLK word muxes; not coherent snapshots, lossless pixel transport, statistics CDC or an ARM protocol. No board pins/timing, fixed physical budgets, automatic start/retry, DDR, display or hardware operation. Resources include one frontend and both observation muxes, NOT a dual-camera total or physical timing/IO signoff."
+}

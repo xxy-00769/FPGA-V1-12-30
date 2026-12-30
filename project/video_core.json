@@ -1,0 +1,34 @@
+{
+  "name": "FPGA_v1",
+  "top": "dual_camera_video_core",
+  "part": {
+    "family": "Logos",
+    "device": "PGL50H",
+    "speedgrade": "-6",
+    "package": "FBG484"
+  },
+  "sources": [
+    "rtl/clock_reset/reset_sync.v",
+    "rtl/cdc/cdc_bit_sync.v",
+    "rtl/capture/camera_dvp_rx.v",
+    "rtl/capture/camera_event_cdc.v",
+    "vendor/event_fifo/ipml_fifo_v1_14_event_fifo.v",
+    "vendor/event_fifo/ipml_fifo_ctrl_v1_14_event_fifo.v",
+    "vendor/event_fifo/ipml_sdpram_v1_13_event_fifo.v",
+    "rtl/memory/frame_slot_owner.v",
+    "rtl/memory/rgb565_beat_pack.v",
+    "rtl/memory/frame_burst_writer.v",
+    "rtl/memory/ddr_burst_arbiter.v",
+    "rtl/memory/ddr_native_burst.v",
+    "rtl/memory/camera_frame_ingress.v",
+    "rtl/memory/dual_camera_frame_store.v",
+    "rtl/memory/frame_row_reader.v",
+    "rtl/memory/display_row_mailbox.v",
+    "rtl/display/video_scan_timing.v",
+    "rtl/display/display_frame_stats.v",
+    "rtl/display/dual_camera_scanout.v",
+    "rtl/display/dual_camera_video_core.v"
+  ],
+  "constraints": [],
+  "scope": "Internal dual-video core, Compile/Synthesize only. No physical DDR fence, clock generation, transmitter, pad constraints, or CDC/timing signoff."
+}

@@ -1,0 +1,15 @@
+# Topology probe only; neither the period nor the IO standard is signed off.
+define_attribute {p:cmos1_pclk} {PAP_IO_DIRECTION} {INPUT}
+define_attribute {p:cmos1_pclk} {PAP_IO_LOC} {T12}
+define_attribute {p:cmos1_pclk} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:cmos1_pclk} {PAP_IO_STANDARD} {LVCMOS33}
+define_attribute {p:cmos1_pclk} {PAP_IO_NONE} {TRUE}
+define_attribute {n:cmos1_pclk} {PAP_CLOCK_DEDICATED_ROUTE} {TRUE}
+define_attribute {p:probe_led} {PAP_IO_DIRECTION} {OUTPUT}
+define_attribute {p:probe_led} {PAP_IO_LOC} {B2}
+define_attribute {p:probe_led} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:probe_led} {PAP_IO_STANDARD} {LVCMOS33}
+define_attribute {p:probe_led} {PAP_IO_DRIVE} {4}
+define_attribute {p:probe_led} {PAP_IO_NONE} {TRUE}
+define_attribute {p:probe_led} {PAP_IO_SLEW} {SLOW}
+create_clock -name front_probe_clk -period 20.000 [get_ports {cmos1_pclk}]

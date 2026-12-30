@@ -1,0 +1,17 @@
+{
+  "name": "FPGA_v1",
+  "top": "iq_native_write_row",
+  "part": {
+    "family": "Logos",
+    "device": "PGL50H",
+    "speedgrade": "-6",
+    "package": "FBG484"
+  },
+  "sources": [
+    "rtl/clock_reset/reset_sync.v",
+    "rtl/memory/ddr_native_burst.v",
+    "bringup/iq/iq_native_write_row.v"
+  ],
+  "constraints": [],
+  "scope": "Isolated CAM0 720p row transport with internal buses. No PHY, camera/display pin binding, Map, timing or frame-visible proof."
+}

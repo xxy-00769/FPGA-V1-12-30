@@ -1,0 +1,13 @@
+{
+  "name": "FPGA_v1",
+  "top": "ddr_burst_arbiter",
+  "part": {
+    "family": "Logos",
+    "device": "PGL50H",
+    "speedgrade": "-6",
+    "package": "FBG484"
+  },
+  "sources": ["rtl/memory/ddr_burst_arbiter.v"],
+  "constraints": [],
+  "scope": "S3.3d one-outstanding native-port transaction arbitration; Compile/Synthesize only. The ports are internal, not package IO."
+}

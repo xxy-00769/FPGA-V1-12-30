@@ -1,0 +1,4 @@
+# Mode is stable during settling and only latched on a newly opened frame.
+# Frozen is display status only; the pixel domain latches it at vertical blank.
+set_false_path -setup -hold -from [get_pins {mode_diag.controller.applied_bars/CLK}] -to [get_cells -hierarchical -hsc / -regexp {^page_diag/applied_bars_sync/stage0$}]
+set_false_path -setup -hold -from [get_pins {mode_diag.controller.frozen/CLK}] -to [get_cells -hierarchical -hsc / -regexp {^page_diag/frozen_sync/stage0$}]

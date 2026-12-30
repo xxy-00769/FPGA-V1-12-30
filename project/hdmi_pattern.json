@@ -1,0 +1,17 @@
+{
+  "name": "FPGA_v1",
+  "top": "hdmi_test_pattern",
+  "part": {
+    "family": "Logos",
+    "device": "PGL50H",
+    "speedgrade": "-6",
+    "package": "FBG484"
+  },
+  "sources": [
+    "rtl/clock_reset/reset_sync.v",
+    "rtl/display/video_scan_timing.v",
+    "rtl/display/hdmi_test_pattern.v"
+  ],
+  "constraints": [],
+  "scope": "Internal 1080p RGB test pattern with external test pixel clock. No PLL, package IO, display-chip setup, or board operation."
+}

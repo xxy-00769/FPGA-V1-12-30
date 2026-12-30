@@ -1,0 +1,18 @@
+{
+  "name": "FPGA_v1",
+  "top": "camera_stats_snapshot",
+  "part": {
+    "family": "Logos",
+    "device": "PGL50H",
+    "speedgrade": "-6",
+    "package": "FBG484"
+  },
+  "sources": [
+    "rtl/clock_reset/reset_sync.v",
+    "rtl/cdc/cdc_bit_sync.v",
+    "vendor/event_fifo/ipml_sdpram_v1_13_event_fifo.v",
+    "rtl/diagnostics/camera_stats_snapshot.v"
+  ],
+  "constraints": [],
+  "scope": "Internal PCLK diagnostic counter snapshot, no package IO, physical timing, board target or bitstream."
+}

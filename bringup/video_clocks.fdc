@@ -1,0 +1,8 @@
+# Generated PLL: 50 MHz * 49 / 2, then /33, /123, /49 (pll.v:27-34).
+create_generated_clock -name pix_clk -source [get_ports {sys_clk}] [get_pins {u_pll.u_pll_e3/CLKOUT0}] -master_clock [get_clocks {sys_clk}] -multiply_by 49 -divide_by 66
+create_generated_clock -name cfg_clk -source [get_ports {sys_clk}] [get_pins {u_pll.u_pll_e3/CLKOUT1}] -master_clock [get_clocks {sys_clk}] -multiply_by 49 -divide_by 246
+create_generated_clock -name clk_25M -source [get_ports {sys_clk}] [get_pins {u_pll.u_pll_e3/CLKOUT2}] -master_clock [get_clocks {sys_clk}] -divide_by 2
+# reg_config.v:51-63 toggles every 1250 cycles. Constraining these nets
+# keeps the two otherwise equivalent dividers separate in ADS.
+create_generated_clock -name sccb1_step -source [get_pins {u_pll.u_pll_e3/CLKOUT2}] [get_nets {coms1_reg_config.clock_20k}] -master_clock [get_clocks {clk_25M}] -divide_by 2500
+create_generated_clock -name sccb2_step -source [get_pins {u_pll.u_pll_e3/CLKOUT2}] [get_nets {coms2_reg_config.clock_20k}] -master_clock [get_clocks {clk_25M}] -divide_by 2500

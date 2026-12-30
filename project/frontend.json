@@ -1,0 +1,24 @@
+{
+  "name": "FPGA_v1",
+  "top": "camera_frontend",
+  "part": {
+    "family": "Logos",
+    "device": "PGL50H",
+    "speedgrade": "-6",
+    "package": "FBG484"
+  },
+  "sources": [
+    "rtl/clock_reset/reset_sync.v",
+    "rtl/cdc/cdc_bit_sync.v",
+    "rtl/capture/camera_startup_ctrl.v",
+    "rtl/capture/camera_sccb_master.v",
+    "rtl/capture/camera_ov5640_profile.v",
+    "rtl/capture/camera_ov5640_init.v",
+    "rtl/capture/camera_capture_ctrl.v",
+    "rtl/capture/camera_dvp_rx.v",
+    "rtl/capture/camera_stream_watchdog.v",
+    "rtl/capture/camera_frontend.v"
+  ],
+  "constraints": [],
+  "scope": "S2.4b isolated synthesizable single-camera frontend; Compile/Synthesize only with the existing normal IO insertion flow. Direct Map failed physical IO capacity DRC and is guarded pending an integration wrapper. The experimental no-IO mode was rejected after netlist inspection found constant-folded SCCB/capture logic. Explicit ctrl-domain power/XCLK declarations, commands, common reset and external monitor budgets. Pixel/verdict/statistics remain in PCLK. No board pin/timing constraints, DDR, display, physical sensing, automatic retry, aggregate mapped resources, IO fit, timing or board signoff."
+}

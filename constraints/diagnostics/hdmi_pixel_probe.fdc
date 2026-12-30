@@ -1,0 +1,20 @@
+# Offline pixel-clock probe. No MS7210 pin, external video delays or timing exceptions.
+define_attribute {p:sys_clk} {PAP_IO_DIRECTION} {INPUT}
+define_attribute {p:sys_clk} {PAP_IO_LOC} {P20}
+define_attribute {p:sys_clk} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:sys_clk} {PAP_IO_STANDARD} {LVCMOS33}
+define_attribute {p:sys_clk} {PAP_IO_NONE} {TRUE}
+define_attribute {p:probe_led} {PAP_IO_DIRECTION} {OUTPUT}
+define_attribute {p:probe_led} {PAP_IO_LOC} {B2}
+define_attribute {p:probe_led} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:probe_led} {PAP_IO_STANDARD} {LVCMOS33}
+define_attribute {p:probe_led} {PAP_IO_DRIVE} {4}
+define_attribute {p:probe_led} {PAP_IO_NONE} {TRUE}
+define_attribute {p:probe_led} {PAP_IO_SLEW} {SLOW}
+define_attribute {n:sys_clk} {PAP_CLOCK_DEDICATED_ROUTE} {TRUE}
+define_attribute {n:pll_clk} {PAP_CLOCK_DEDICATED_ROUTE} {TRUE}
+define_attribute {n:pix_clk} {PAP_CLOCK_DEDICATED_ROUTE} {TRUE}
+create_clock -name probe_ref -period 20.000 [get_ports {sys_clk}]
+create_generated_clock -name probe_pixel -source [get_ports {sys_clk}] \
+    -master_clock [get_clocks {probe_ref}] -multiply_by 95 -divide_by 32 \
+    [get_pins {u_pll/CLKOUT0}]

@@ -1,0 +1,27 @@
+{
+  "name": "FPGA_v1",
+  "top": "camera_capture_diagnostic",
+  "part": {
+    "family": "Logos",
+    "device": "PGL50H",
+    "speedgrade": "-6",
+    "package": "FBG484"
+  },
+  "sources": [
+    "rtl/clock_reset/reset_sync.v",
+    "rtl/cdc/cdc_bit_sync.v",
+    "rtl/capture/camera_startup_ctrl.v",
+    "rtl/capture/camera_sccb_master.v",
+    "rtl/capture/camera_ov5640_profile.v",
+    "rtl/capture/camera_ov5640_init.v",
+    "rtl/capture/camera_capture_ctrl.v",
+    "rtl/capture/camera_dvp_rx.v",
+    "rtl/capture/camera_stream_watchdog.v",
+    "rtl/capture/camera_frontend.v",
+    "vendor/event_fifo/ipml_sdpram_v1_13_event_fifo.v",
+    "rtl/diagnostics/camera_stats_snapshot.v",
+    "rtl/diagnostics/camera_capture_diagnostic.v"
+  ],
+  "constraints": [],
+  "scope": "Internal single-camera initialization, watchdog and diagnostic snapshot. No pin binding, readiness assumption, DDR, HDMI, rear camera or board operation."
+}

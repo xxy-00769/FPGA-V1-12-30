@@ -1,0 +1,153 @@
+<div id="cam-system-architecture" lang="zh-CN">
+  <svg xmlns="http://www.w3.org/2000/svg" width="100%" role="img" aria-label="前后双摄辅助驾驶预警系统目标框图。两路图像经 FPGA 采集、DDR3 缓存和完整帧发布后，分别用于 ARM 识别和 FPGA 显示。检测结果回传给 OSD，另输出声光预警。"></svg>
+</div>
+<script>
+(() => {
+  const host = document.getElementById("cam-system-architecture");
+  const svg = host.querySelector("svg");
+  let last = 0;
+  function draw() {
+    const w = Math.min(1040,Math.floor(host.getBoundingClientRect().width));
+    if (!w || w === last) return;
+    last = w;
+    const narrow = w < 570, tiny = w < 410, large = w >= 850;
+    const pad = narrow ? 6 : 16, mid = w/2;
+    const gap = narrow ? 32 : Math.min(176, w*.22);
+    const col = (w-gap)/2-pad, a = pad+col/2, b = w-a;
+    const fg = "var(--foreground)", bg = "var(--background)";
+    const mix = (c,p,base=bg) => `color-mix(in srgb,${c} ${p}%,${base})`;
+    const mute = mix(fg,74), edge = mix(fg,46), rule = mix(fg,19);
+    const tone = n => mix(`var(--viz-series-${n})`,61,fg);
+    const common = tone(1), ai = tone(2), video = tone(3), result = tone(4);
+    const title = tiny ? 14 : large ? 19 : 16, sub = tiny ? 11.5 : large ? 15 : 13;
+    let s = "";
+    const path = (d,c=rule,sw=1,fill="none",extra="") =>
+      `<path d="${d}" stroke="${c}" stroke-width="${sw}" fill="${fill}" stroke-linejoin="round" stroke-linecap="round" ${extra}/>`;
+    const rect = (x,y,width,height,r,c,f,sw=1) =>
+      `<rect x="${x}" y="${y}" width="${width}" height="${height}" rx="${r}" stroke="${c}" stroke-width="${sw}" fill="${f}"/>`;
+    const circle = (x,y,r,c,f,sw=1) =>
+      `<circle cx="${x}" cy="${y}" r="${r}" stroke="${c}" fill="${f}" stroke-width="${sw}"/>`;
+    function text(x,y,str,size=sub,color=mute,weight=400,anchor="middle") {
+      s += `<text x="${x}" y="${y}" dy=".34em" font-size="${size}" font-weight="${weight}" text-anchor="${anchor}" fill="${color}">${str}</text>`;
+    }
+    function link(d,c,id,dashed=false) {
+      s += path(d,c,1.8,"none",`marker-end="url(#camsys-${id})" ${dashed?'stroke-dasharray="5 4"':""}`);
+    }
+    const down = (x,y,end,c,id) => link(`M${x} ${y}V${end}`,c,id);
+    function group(x,y,scale,body) {
+      s += `<g transform="translate(${x} ${y}) scale(${scale})">${body}</g>`;
+    }
+    function camera(x,y) {
+      let g = rect(-34,-20,68,43,5,edge,mix(fg,9))+rect(-34,-23,68,43,5,edge,bg);
+      for (let i of [-1,1]) for (let j of [-1,1]) g+=circle(i*27,j*14-1,2,rule,mix(fg,9));
+      g+=circle(0,-1,19,edge,mix(common,11))+circle(0,-1,14,common,bg,1.7)+circle(0,-1,9,common,mix(common,66));
+      g+=circle(-3,-4,2.8,bg,bg)+path("M-14 21v5h28v-5 M-9 22v4 M-3 22v4 M3 22v4 M9 22v4",edge);
+      group(x,y,narrow?.74:1,g);
+    }
+    function chip(x,y) {
+      let g="";
+      for(let i=-21;i<=21;i+=7) g+=path(`M${i} -32v7 M${i} 25v7 M-32 ${i}h7 M25 ${i}h7`,edge,2);
+      g+=rect(-26,-26,52,52,4,common,bg,1.3)+rect(-18,-18,36,36,2,rule,mix(common,8));
+      for(let i=-10;i<=10;i+=10) for(let j=-10;j<=10;j+=10) g+=rect(i-3,j-3,6,6,1,"none",i===j?common:mix(common,35));
+      group(x,y,narrow?.66:.88,g);
+    }
+    function memory(x,y) {
+      let g="";
+      for(let k=2;k>=0;k--) {
+        g+=rect(-32,10*k-23,64,26,3,common,bg,1.1);
+        for(let i=0;i<4;i++) g+=rect(i*14-27,10*k-17,11,13,1,rule,mix(common,18));
+      }
+      group(x,y,narrow?.67:.91,g);
+    }
+    function display(x,y,scale) {
+      let g = path("M-14 33h28 M0 26v7",edge,3)+rect(-49,-28,98,55,3,edge,bg,1.5);
+      g+=rect(-45,-24,57,47,1,"none",mix(video,9))+rect(15,-24,30,24,1,"none",mix(video,14));
+      g+=path("M-43 21l21 -30 M9 21l-20 -30 M-17 18v-7m0 -8v-4 M17 -3l9 -13 M43 -3l-10 -13",video,1.2);
+      g+=rect(-12,-5,13,10,1,result,"none",1.3)+path("M17 7h25 M17 13h20 M17 19h14",result,1.6);
+      group(x,y,scale,g);
+    }
+    function alertIcon(x,y,scale) {
+      group(x,y,scale,path("M-20 12l3 -23q1 -11 17 -11t17 11l3 23Z",result,1.5,mix(result,12))+
+        rect(-25,13,50,8,2,result,bg,1.5)+path("M-10 -10q1 -5 8 -5 M-25 -17l-7 -5 M25 -17l7 -5 M-27 -3h-9 M27 -3h9 M0 -28v-6",result,2));
+    }
+    s+=`<defs>${[common,ai,video,result].map((c,i)=>`<marker id="camsys-${i}" orient="auto" markerUnits="userSpaceOnUse" refX="8" refY="5" markerWidth="11" markerHeight="10">${path("M1 1L8 5 1 9",c,1.8)}</marker>`).join("")}</defs>`;
+    const y0 = narrow?184:144;
+    const y1 = y0+90, y2=y1+38, y3=y2+88;
+    const branch=y3+67, step=branch+(narrow?122:115), out=step+(narrow?210:169);
+    const height=out+(narrow?188:139);
+    s+=rect(0,0,w,height,0,"none",bg);
+    text(pad,22,"前后双摄辅助驾驶预警系统",tiny?18:large?26:21,fg,650,"start");
+    text(pad,49,"目标架构   /   每路 1280 × 720，目标 ≥ 30 fps",sub,mute,400,"start");
+    for(const [x,label,clock] of [[a,"CAM0  前摄","T12"],[b,"CAM1  后摄","W6"]]) {
+      camera(narrow?x:x-70,narrow?84:94);
+      text(narrow?x:x+27,narrow?120:84,label,title,fg,600);
+      text(narrow?x:x+27,narrow?142:107,`OV5640 · ${clock}`,sub);
+      down(x,narrow?156:119,y0-5,common,0);
+    }
+    const inner = narrow?pad:Math.max(pad,mid-305), bodyWidth=w-2*inner;
+    function stage(y,h,heading,line1,line2,icon,tag) {
+      s+=rect(inner,y,bodyWidth,h,7,mix(common,54),mix(common,4),1.2);
+      icon(inner+(narrow?31:48),y+h/2);
+      const tx=inner+(narrow?63:95);
+      text(tx,y+21,heading,title,fg,600,"start");
+      text(tx,y+45,line1,sub,mute,400,"start");
+      text(tx,y+66,line2,sub,mute,400,"start");
+      if (!narrow) text(w-inner-16,y+21,tag,sub,common,550,"end");
+    }
+    stage(y0,90,"FPGA  ·  PGL50H","SCCB 初始化  /  双路 DVP 采集","RGB565 拼接  /  跨时钟域 FIFO",chip,"双路独立时钟");
+    down(mid,y1+4,y2-5,common,0);
+    text(mid+12,y1+18,"分路写入",sub,common,500,"start");
+    stage(y2,88,"DDR3  ·  双路帧缓存","前后摄各自双缓冲，坏帧不发布","整帧写完且确认可读后发布",memory,"板测待放行");
+    s+=path(`M${mid} ${y3+3}v18`,common,1.8);
+    for(const [x,c,id,label] of [[a,ai,1,"AI 取图"],[b,video,2,"显示取图"]]) {
+      link(`M${mid} ${y3+21}H${x}V${branch-5}`,c,id);
+      text(x+11,y3+41,label,sub,c,550,"start");
+    }
+    s+=circle(mid,y3+21,3,common,common);
+    const block=(x,y,h,c,heading,lines)=>{
+      s+=rect(x-col/2,y,col,h,6,mix(c,55),mix(c,5),1.1);
+      text(x,y+21,heading,title,c,600);
+      lines.forEach((t,i)=>text(x,y+46+i*20,t,sub,fg));
+    };
+    const h=87;
+    block(a,branch,h,ai,narrow?"FPGA 图像传输":"FPGA  ·  图像传输",["完整帧或 ROI","高速接口待定"]);
+    block(b,branch,h,video,narrow?"FPGA 画面合成":"FPGA  ·  画面合成",["缩放与双画面排布","消隐期切换帧"]);
+    down(a,branch+h+4,step-5,ai,1);
+    down(b,branch+h+4,step-5,video,2);
+    const h2=129;
+    block(a,step,h2,ai,narrow?"ARM 识别与决策":"ARM  ·  识别与决策",[
+      "暂定 Orange Pi 5",narrow?"灯色、车道线、行人":"前摄：红绿灯、车道线、行人",
+      narrow?"后车跟踪及超车意图":"后摄：后车跟踪与超车意图", "变道与碰撞预警"]);
+    block(b,step,h2,video,narrow?"FPGA 叠加":"FPGA  ·  OSD 叠加",["匹配摄像头与帧号","检测框与类别","状态及预警文字","MS7210 → HDMI"]);
+    if(narrow) {
+      link(`M${a+col/2-16} ${step+h2+3}v36H${b-col/2+16}v-34`,result,3,true);
+      text(mid,step+h2+56,"结果回传",sub,result,600);
+    } else {
+      const cy=step+h2/2;
+      link(`M${mid-gap/2+5} ${cy}h${gap-10}`,result,3,true);
+      text(mid,cy-16,"结果回传",sub,result,600);
+      text(mid,cy+17,"帧号与检测信息",sub,mute);
+    }
+    down(a,step+h2+4,out-5,result,3);
+    down(b,step+h2+4,out-5,video,2);
+    if(narrow){
+      alertIcon(a,out+32,.77); display(b,out+32,.83);
+      text(a,out+83,"声光预警",title,fg,600);text(b,out+83,"双画面显示",title,fg,600);
+      text(a,out+104,"驱动方案待定",sub);text(b,out+104,"1920 × 1080",sub);
+    }else{
+      alertIcon(a-62,out+34,.85); display(b-64,out+33,.84);
+      text(a+30,out+20,"声光预警",title,fg,600);text(b+42,out+20,"双画面显示",title,fg,600);
+      text(a+30,out+44,"驱动方案待定",sub);text(b+42,out+44,"1920 × 1080",sub);
+    }
+    s+=path(`M${pad} ${height-60}H${w-pad}`,rule);
+    text(mid,height-40,narrow?"采集、发布、画面更新、推理分别计帧":"独立统计：双路采集帧率   /   DDR 发布率   /   各画面更新率   /   ARM 推理帧率",sub,fg,500);
+    text(mid,height-17,narrow?"单摄已分别出图 · 双摄与 AI 联调待验证":"实板进度：官网前、后摄分别出图   /   自主 DDR3、双摄并发与 AI 联调待验证",sub,mute);
+    svg.setAttribute("viewBox",`0 0 ${w} ${height}`);
+    svg.setAttribute("height",height);
+    svg.setAttribute("style","display:block;margin:auto;max-width:1040px;font-family:'Microsoft YaHei','PingFang SC',sans-serif");
+    svg.innerHTML=s;
+  }
+  new ResizeObserver(draw).observe(host);
+  draw();
+})();
+</script>

@@ -1,0 +1,36 @@
+# Offline trial: the MES50HP pin table labels K21 as 27 MHz, not a board measurement.
+define_attribute {p:sys_clk} {PAP_IO_DIRECTION} {INPUT}
+define_attribute {p:sys_clk} {PAP_IO_LOC} {K21}
+define_attribute {p:sys_clk} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:sys_clk} {PAP_IO_STANDARD} {LVCMOS33}
+define_attribute {p:sys_clk} {PAP_IO_NONE} {TRUE}
+define_attribute {p:probe_led} {PAP_IO_DIRECTION} {OUTPUT}
+define_attribute {p:probe_led} {PAP_IO_LOC} {B2}
+define_attribute {p:probe_led} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:probe_led} {PAP_IO_STANDARD} {LVCMOS33}
+define_attribute {p:probe_led} {PAP_IO_DRIVE} {4}
+define_attribute {p:probe_led} {PAP_IO_NONE} {TRUE}
+define_attribute {p:probe_led} {PAP_IO_SLEW} {SLOW}
+define_attribute {p:hdmi_pclk} {PAP_IO_DIRECTION} {OUTPUT}
+define_attribute {p:hdmi_pclk} {PAP_IO_LOC} {M22}
+define_attribute {p:hdmi_pclk} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:hdmi_pclk} {PAP_IO_STANDARD} {LVCMOS33}
+define_attribute {p:hdmi_pclk} {PAP_IO_DRIVE} {8}
+define_attribute {p:hdmi_pclk} {PAP_IO_NONE} {TRUE}
+define_attribute {p:hdmi_pclk} {PAP_IO_SLEW} {FAST}
+define_attribute {p:rstn_out} {PAP_IO_DIRECTION} {OUTPUT}
+define_attribute {p:rstn_out} {PAP_IO_LOC} {R17}
+define_attribute {p:rstn_out} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:rstn_out} {PAP_IO_STANDARD} {LVCMOS33}
+define_attribute {p:rstn_out} {PAP_IO_DRIVE} {8}
+define_attribute {p:rstn_out} {PAP_IO_NONE} {TRUE}
+define_attribute {p:rstn_out} {PAP_IO_SLEW} {FAST}
+define_attribute {n:sys_clk} {PAP_CLOCK_DEDICATED_ROUTE} {TRUE}
+define_attribute {n:hdmi_pclk} {PAP_CLOCK_DEDICATED_ROUTE} {TRUE}
+define_attribute {n:u_ref27/pix_clk} {PAP_CLOCK_DEDICATED_ROUTE} {TRUE}
+create_clock -name probe_ref -period 37.037037 [get_ports {sys_clk}]
+create_generated_clock -name probe_pixel -source [get_ports {sys_clk}] \
+    -master_clock [get_clocks {probe_ref}] -multiply_by 11 -divide_by 2 \
+    [get_pins {u_ref27/u_pll/CLKOUT0}]
+create_generated_clock -name probe_m22 -source [get_pins {u_ref27/u_pll/CLKOUT0}] \
+    -master_clock [get_clocks {probe_pixel}] -divide_by 1 [get_ports {hdmi_pclk}]

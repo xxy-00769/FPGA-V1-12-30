@@ -1,0 +1,21 @@
+# DDR-only clock ancestry experiment. Preserve nominal edges and all path checks.
+create_clock -name sys_clk [get_ports {sys_clk}] -period 20.000 -waveform {0 10}
+create_generated_clock -name phy_pll0_clkout0 -source [get_ports {sys_clk}] \
+    [get_pins {u_DDR3_50H.u_ipsxb_ddrphy_pll_0.u_pll_e3/CLKOUT0}] -master_clock [get_clocks {sys_clk}] -multiply_by 16 -divide_by 2
+create_generated_clock -name phy_pll1_clkout0 -source [get_ports {sys_clk}] \
+    [get_pins {u_DDR3_50H.u_ipsxb_ddrphy_pll_1.u_pll_e3/CLKOUT0}] -master_clock [get_clocks {sys_clk}] -multiply_by 16 -divide_by 2
+create_generated_clock -name ddrphy_clkin -source [get_pins {u_DDR3_50H.u_ipsxb_ddrphy_pll_0.u_pll_e3/CLKOUT0}] \
+    [get_pins {u_DDR3_50H.I_GTP_CLKDIV/CLKDIVOUT}] -master_clock [get_clocks {phy_pll0_clkout0}] -divide_by 4
+create_generated_clock -name ioclk0 -source [get_pins {u_DDR3_50H.u_ipsxb_ddrphy_pll_0.u_pll_e3/CLKOUT0}] \
+    [get_pins {u_DDR3_50H.I_GTP_IOCLKBUF_0/CLKOUT}] -master_clock [get_clocks {phy_pll0_clkout0}] -divide_by 1
+create_generated_clock -name ioclk1 -source [get_pins {u_DDR3_50H.u_ipsxb_ddrphy_pll_0.u_pll_e3/CLKOUT0}] \
+    [get_pins {u_DDR3_50H.I_GTP_IOCLKBUF_1/CLKOUT}] -master_clock [get_clocks {phy_pll0_clkout0}] -divide_by 1
+create_generated_clock -name ioclk2 -source [get_pins {u_DDR3_50H.u_ipsxb_ddrphy_pll_1.u_pll_e3/CLKOUT0}] \
+    [get_pins {u_DDR3_50H.I_GTP_IOCLKBUF_2/CLKOUT}] -master_clock [get_clocks {phy_pll1_clkout0}] -divide_by 1
+# The independent CLKOUT1 gate reference is unchanged.
+create_generated_clock -name ioclk_gate_clk -source [get_ports {sys_clk}] [get_pins {u_DDR3_50H.u_clkbufg_gate/CLKOUT}] -master_clock [get_clocks {sys_clk}] -multiply_by 16 -divide_by 8
+# Retained historical 0.2 ns DDR uncertainty; not a measured board jitter value.
+set_clock_uncertainty 0.200 [get_clocks {ddrphy_clkin}] -setup -hold
+define_attribute {i:u_DDR3_50H.u_ipsxb_ddrphy_pll_0.u_pll_e3} {PAP_LOC} {PLL_158_199}
+define_attribute {i:u_DDR3_50H.u_ipsxb_ddrphy_pll_1.u_pll_e3} {PAP_LOC} {PLL_158_179}
+define_attribute {i:u_DDR3_50H.u_ddrphy_top.ddrphy_reset_ctrl.ddrphy_ioclk_gate} {PAP_LOC} {CLMA_150_192:FF3}

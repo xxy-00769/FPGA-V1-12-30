@@ -1,0 +1,128 @@
+{
+  "schema_version": 1,
+  "scope": "AUDIT_ONLY_NOT_ACTIVE_CONSTRAINTS",
+  "date": "2026-12-20",
+  "board_part": "PGL50H-6IFBG484",
+  "board_connector_text": "J8",
+  "board_connector_figure": "J16",
+  "module_connector": "J17",
+  "connector_orientation": "NOT_VERIFIED",
+  "pin_mapping_status": "DOCUMENTS_AND_LEGACY_AGREE_NOT_BOARD_VERIFIED",
+  "reference_root": "D:/BaiduNetdiskDownload/盘古50K开发板",
+  "references": [
+    {
+      "id": "board_manual",
+      "path": "3_Hardware/MES50HP开发板硬件使用手册_1V1.pdf",
+      "sha256": "61A854D97606010C47971D99F7E84E410563CABECFFC492FEB4F98E851098F71",
+      "pdf_pages": [8, 10, 16, 17, 36]
+    },
+    {
+      "id": "module_schematic",
+      "path": "4_IC_datasheet/OV5640/DOUBLE-DVP-OV5640-1113.pdf",
+      "sha256": "B306D0B407BFF5975E975741422F09C5274BB2DE7702D0D7BEA7456827A7B592",
+      "pdf_pages": [1]
+    },
+    {
+      "id": "sensor_datasheet",
+      "path": "4_IC_datasheet/OV5640/OV5640_DataSheet.pdf",
+      "sha256": "C314BD8CBAE376E1EA215B20501DCBE9BA86777D359EF7F1F2F9C807B41BF4D1",
+      "pdf_pages": [93, 94, 95, 164, 165, 166, 167]
+    },
+    {
+      "id": "camera_demo_document",
+      "path": "1_Demo_document/实验例程说明篇/10_OV5640双目摄像头实验例程v1.pdf",
+      "sha256": "D0962F8FE535BEE322143593532602DA840403F043B1101E03D2529849FC5B86",
+      "pdf_pages": [1, 2, 5, 6]
+    },
+    {
+      "id": "camera_demo_archive",
+      "path": "2_Demo/10_HDMI_DDR3_OV5640_test.rar",
+      "sha256": "B056118F39C188F03D8FB8D868FA111BB2ACC6B67E068E16111BFB0949F9FEF5",
+      "entry": "10_HDMI_DDR3_OV5640_test/hdmi_ddr_ov5640_top.fdc"
+    },
+    {
+      "id": "legacy_constraints",
+      "path": "D:/FPGA_ARM/FPGA_V3.1/constraints/mes50hp.fdc",
+      "sha256": "C099468C18755D8F4BDD91878570CB2038A4AC0A7AB5E58C36FD99054D65F825"
+    }
+  ],
+  "electrical_review": {
+    "fpga_bank": "B2",
+    "documented_default_bank_vccio_v": 3.3,
+    "module_nominal_dovdd_v": 2.8,
+    "module_sccb_pullup_ohm": 1500,
+    "module_sccb_pullup_rail": "per-camera 2V8",
+    "legacy_data_standard": "LVCMOS12",
+    "legacy_control_standard": "LVCMOS33",
+    "approved_io_standard": null,
+    "compatibility_signoff": "NOT_DONE"
+  },
+  "timing_review": {
+    "planned_ctrl_clock_port": "sys_clk",
+    "documented_ctrl_clock_hz": 50000000,
+    "module_nominal_xclk_hz": 24000000,
+    "xclk_driven_by_fpga": false,
+    "legacy_pclk_period_ns": 11.9,
+    "approved_pclk_period_ns": null,
+    "approved_input_delay_min_ns": null,
+    "approved_input_delay_max_ns": null,
+    "dedicated_clock_route_override_approved": false
+  },
+  "channels": [
+    {
+      "camera_id": 0,
+      "logical_name": "FRONT",
+      "legacy_prefix": "cmos1",
+      "schematic_prefix": "CAM1",
+      "sensor_connector": "J4",
+      "pins": [
+        {"port": "cmos1_data[0]", "header_pin": 8, "ball": "V11", "direction": "INPUT"},
+        {"port": "cmos1_data[1]", "header_pin": 11, "ball": "Y10", "direction": "INPUT"},
+        {"port": "cmos1_data[2]", "header_pin": 13, "ball": "T11", "direction": "INPUT"},
+        {"port": "cmos1_data[3]", "header_pin": 14, "ball": "R11", "direction": "INPUT"},
+        {"port": "cmos1_data[4]", "header_pin": 7, "ball": "W11", "direction": "INPUT"},
+        {"port": "cmos1_data[5]", "header_pin": 5, "ball": "AB11", "direction": "INPUT"},
+        {"port": "cmos1_data[6]", "header_pin": 10, "ball": "AA10", "direction": "INPUT"},
+        {"port": "cmos1_data[7]", "header_pin": 3, "ball": "AB13", "direction": "INPUT"},
+        {"port": "cmos1_pclk", "header_pin": 18, "ball": "T12", "direction": "INPUT"},
+        {"port": "cmos1_href", "header_pin": 9, "ball": "AB10", "direction": "INPUT"},
+        {"port": "cmos1_vsync", "header_pin": 17, "ball": "U12", "direction": "INPUT"},
+        {"port": "cmos1_scl", "header_pin": 6, "ball": "Y11", "direction": "INOUT"},
+        {"port": "cmos1_sda", "header_pin": 4, "ball": "Y13", "direction": "INOUT"},
+        {"port": "cmos1_reset", "header_pin": 12, "ball": "W10", "direction": "OUTPUT"}
+      ]
+    },
+    {
+      "camera_id": 1,
+      "logical_name": "REAR",
+      "legacy_prefix": "cmos2",
+      "schematic_prefix": "CAM2",
+      "sensor_connector": "J5",
+      "pins": [
+        {"port": "cmos2_data[0]", "header_pin": 31, "ball": "Y6", "direction": "INPUT"},
+        {"port": "cmos2_data[1]", "header_pin": 25, "ball": "U8", "direction": "INPUT"},
+        {"port": "cmos2_data[2]", "header_pin": 26, "ball": "T8", "direction": "INPUT"},
+        {"port": "cmos2_data[3]", "header_pin": 24, "ball": "U9", "direction": "INPUT"},
+        {"port": "cmos2_data[4]", "header_pin": 27, "ball": "W8", "direction": "INPUT"},
+        {"port": "cmos2_data[5]", "header_pin": 29, "ball": "AB8", "direction": "INPUT"},
+        {"port": "cmos2_data[6]", "header_pin": 22, "ball": "Y9", "direction": "INPUT"},
+        {"port": "cmos2_data[7]", "header_pin": 21, "ball": "AB9", "direction": "INPUT"},
+        {"port": "cmos2_pclk", "header_pin": 32, "ball": "W6", "direction": "INPUT"},
+        {"port": "cmos2_href", "header_pin": 33, "ball": "AB5", "direction": "INPUT"},
+        {"port": "cmos2_vsync", "header_pin": 34, "ball": "Y5", "direction": "INPUT"},
+        {"port": "cmos2_scl", "header_pin": 23, "ball": "V9", "direction": "INOUT"},
+        {"port": "cmos2_sda", "header_pin": 20, "ball": "T10", "direction": "INOUT"},
+        {"port": "cmos2_reset", "header_pin": 35, "ball": "AB4", "direction": "OUTPUT"}
+      ]
+    }
+  ],
+  "open_items": [
+    {"id": "IO_LEVELS", "status": "OPEN", "blocks": "active board IO constraints and hardware"},
+    {"id": "PCLK_ROUTING", "status": "OPEN", "blocks": "clock routing and timing acceptance"},
+    {"id": "DVP_TIMING", "status": "OPEN", "blocks": "input-delay and sampling signoff"},
+    {"id": "POLARITY", "status": "OPEN", "blocks": "real sensor capture acceptance"},
+    {"id": "STARTUP_DECLARATIONS", "status": "OPEN", "blocks": "autonomous board startup"},
+    {"id": "CONTROL_AND_OBSERVABILITY", "status": "OPEN", "blocks": "diagnostic board integration"},
+    {"id": "CONNECTOR_ORIENTATION", "status": "OPEN", "blocks": "hardware connection"}
+  ]
+}

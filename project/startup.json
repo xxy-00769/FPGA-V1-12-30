@@ -1,0 +1,15 @@
+{
+  "name": "FPGA_v1",
+  "top": "camera_startup_ctrl",
+  "part": {
+    "family": "Logos",
+    "device": "PGL50H",
+    "speedgrade": "-6",
+    "package": "FBG484"
+  },
+  "sources": [
+    "rtl/capture/camera_startup_ctrl.v"
+  ],
+  "constraints": [],
+  "scope": "S2.3a isolated reset-only startup sequencer with externally qualified power/XCLK declarations; no physical sensing, PWDN/power/XCLK control, PCLK CDC, board integration or timing signoff."
+}

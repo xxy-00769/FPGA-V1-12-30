@@ -1,0 +1,16 @@
+{
+  "name": "FPGA_v1",
+  "top": "camera_clock_io_probe",
+  "part": {
+    "family": "Logos",
+    "device": "PGL50H",
+    "speedgrade": "-6",
+    "package": "FBG484"
+  },
+  "sources": ["rtl/diagnostics/camera_clock_io_probe.v"],
+  "constraints": [
+    "constraints/diagnostics/camera_clock_probe.fdc",
+    "constraints/diagnostics/camera_clock_io_probe.fdc"
+  ],
+  "scope": "Offline W6 I/O clock buffer/divider topology only. No data sampling, reduced sensor rate, full-design timing or bitstream."
+}

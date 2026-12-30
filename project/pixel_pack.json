@@ -1,0 +1,13 @@
+{
+  "name": "FPGA_v1",
+  "top": "rgb565_beat_pack",
+  "part": {
+    "family": "Logos",
+    "device": "PGL50H",
+    "speedgrade": "-6",
+    "package": "FBG484"
+  },
+  "sources": ["rtl/memory/rgb565_beat_pack.v"],
+  "constraints": [],
+  "scope": "S3.3b isolated RGB565-to-256-bit raster staging. Compile/Synthesize only; not address mapping, commit or physical IO."
+}

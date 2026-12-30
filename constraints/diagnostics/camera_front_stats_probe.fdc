@@ -1,0 +1,24 @@
+# Offline CDC experiment; the declared PCLK period is stimulus, not board timing.
+define_attribute {p:sys_clk} {PAP_IO_DIRECTION} {INPUT}
+define_attribute {p:sys_clk} {PAP_IO_LOC} {P20}
+define_attribute {p:sys_clk} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:sys_clk} {PAP_IO_STANDARD} {LVCMOS33}
+define_attribute {p:sys_clk} {PAP_IO_NONE} {TRUE}
+define_attribute {p:cmos1_pclk} {PAP_IO_DIRECTION} {INPUT}
+define_attribute {p:cmos1_pclk} {PAP_IO_LOC} {T12}
+define_attribute {p:cmos1_pclk} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:cmos1_pclk} {PAP_IO_STANDARD} {LVCMOS33}
+define_attribute {p:cmos1_pclk} {PAP_IO_NONE} {TRUE}
+define_attribute {p:probe_led} {PAP_IO_DIRECTION} {OUTPUT}
+define_attribute {p:probe_led} {PAP_IO_LOC} {B2}
+define_attribute {p:probe_led} {PAP_IO_VCCIO} {3.3}
+define_attribute {p:probe_led} {PAP_IO_STANDARD} {LVCMOS33}
+define_attribute {p:probe_led} {PAP_IO_DRIVE} {4}
+define_attribute {p:probe_led} {PAP_IO_NONE} {TRUE}
+define_attribute {p:probe_led} {PAP_IO_SLEW} {SLOW}
+define_attribute {n:sys_clk} {PAP_CLOCK_DEDICATED_ROUTE} {TRUE}
+define_attribute {n:cmos1_pclk} {PAP_CLOCK_DEDICATED_ROUTE} {TRUE}
+define_attribute {n:ctrl_clk} {PAP_CLOCK_DEDICATED_ROUTE} {TRUE}
+define_attribute {n:pclk} {PAP_CLOCK_DEDICATED_ROUTE} {TRUE}
+create_clock -name stats_ctrl -period 20.000 [get_ports {sys_clk}]
+create_clock -name stats_pclk -period 18.000 [get_ports {cmos1_pclk}]

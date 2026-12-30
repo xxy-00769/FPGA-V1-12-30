@@ -1,0 +1,6 @@
+# Diagnostic only: characterize the residual timing budget at M22, not PCB timing.
+create_generated_clock -name tx_m22 -source [get_pins {u_pll.u_pll_e3/CLKOUT0}] -master_clock [get_clocks {pix_clk}] -divide_by 1 [get_ports {pix_clk}]
+# MS7210 B/0 Table 11.1 and Figure 4, rising-edge SDR simulation window only.
+# No board skew, jitter allowance or proof of receiver edge in the demo configuration.
+set_output_delay -clock [get_clocks {tx_m22}] -max 0.879 [get_ports {r_out[*] g_out[*] b_out[*] de_out vs_out hs_out}]
+set_output_delay -clock [get_clocks {tx_m22}] -min -0.220 [get_ports {r_out[*] g_out[*] b_out[*] de_out vs_out hs_out}]
