@@ -4,7 +4,7 @@ module reset_sync (
     input wire async_reset_n,
     output wire reset_n
 );
-    reg [2:0] release_pipe /* synthesis PAP_ASYNC_REG = 1 */;
+    reg [2:0] release_pipe /* synthesis PAP_ASYNC_REG = 1, syn_preserve = 1 */;
     always @(posedge clk or negedge async_reset_n) begin
         if (!async_reset_n)
             release_pipe <= 3'b000;

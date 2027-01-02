@@ -161,7 +161,8 @@ module dual_cam_1080p_top_tb;
     reg cmos2_pclk = 0, cmos2_vsync = 0, cmos2_href = 0;
     reg [7:0] cmos2_data = 0;
 
-    wire [3:0] status_led;
+    wire [3:0] status_led, mode_led;
+    reg  [3:0] key_n = 4'b1111;
     wire cmos1_reset, cmos2_reset, rstn_out, iic_tx_scl, pix_clk, vs_out, hs_out, de_out;
     wire [7:0] r_out, g_out, b_out;
     tri1 cmos1_scl, cmos1_sda, cmos2_scl, cmos2_sda, iic_tx_sda;
@@ -193,10 +194,13 @@ module dual_cam_1080p_top_tb;
         .CAM0_EV_TRIM(1),
         .CAM1_EV_TRIM(0),
         .ENABLE_OSD(1),
-        .OSD_SEC_CYCLES(200)
+        .OSD_SEC_CYCLES(200),
+        .KEY_DEB_CYCLES(8)
     ) dut (
         .sys_clk(sys_clk),
+        .key_n(key_n),
         .status_led(status_led),
+        .mode_led(mode_led),
         .cmos1_pclk(cmos1_pclk), .cmos1_vsync(cmos1_vsync),
         .cmos1_href(cmos1_href), .cmos1_data(cmos1_data),
         .cmos1_scl(cmos1_scl), .cmos1_sda(cmos1_sda), .cmos1_reset(cmos1_reset),

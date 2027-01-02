@@ -57,6 +57,9 @@ $sourceList = @(
     'bringup/hdmi720/hdmi720_reset.v',
     'bringup/hdmi720/hdmi720_tx.v',
     'bringup/route_a_dual_1080p/pll_1080p.v',
+    'bringup/route_a_dual_1080p/key_ctrl.v',
+    'bringup/route_a_dual_1080p/video_isp_pipeline.v',
+    'bringup/route_a_dual_1080p/adas_overlay.v',
     'bringup/route_a_dual_1080p/osd_font8x8.v',
     'bringup/route_a_dual_1080p/osd_telemetry.v',
     'bringup/route_a_dual_1080p/osd_dashboard.v',
@@ -113,6 +116,60 @@ $cam1Pins = @($officialFdc -match '^define_attribute \{p:cmos2_') + @(
 # 71 DDR3 pins + 4 LED pins (B2/A2/B3/A3 LVCMOS33 4mA; cmos2_reset already covered by $cam1Pins)
 $ddrAndLedPins = @($s1PinsFdc -match '^define_attribute \{p:(mem_|status_led)')
 
+# 4 User Keys (KEY1..KEY4 = K18/L15/J17/K16, LVCMOS33 active-low, verified from MES50HP manual pp.32-33)
+# + 4 Extended User LEDs (LED5..LED8 = C5/A5/F7/F8, LVCMOS33 4mA active-high, verified from manual p.33)
+$step5IoPins = @(
+    '# Step 5 User Keys (KEY1..KEY4) & Extended LEDs (LED5..LED8)'
+    'define_attribute {p:key_n[0]} {PAP_IO_DIRECTION} {INPUT}'
+    'define_attribute {p:key_n[0]} {PAP_IO_LOC} {K18}'
+    'define_attribute {p:key_n[0]} {PAP_IO_VCCIO} {3.3}'
+    'define_attribute {p:key_n[0]} {PAP_IO_STANDARD} {LVCMOS33}'
+    'define_attribute {p:key_n[0]} {PAP_IO_NONE} {TRUE}'
+    'define_attribute {p:key_n[1]} {PAP_IO_DIRECTION} {INPUT}'
+    'define_attribute {p:key_n[1]} {PAP_IO_LOC} {L15}'
+    'define_attribute {p:key_n[1]} {PAP_IO_VCCIO} {3.3}'
+    'define_attribute {p:key_n[1]} {PAP_IO_STANDARD} {LVCMOS33}'
+    'define_attribute {p:key_n[1]} {PAP_IO_NONE} {TRUE}'
+    'define_attribute {p:key_n[2]} {PAP_IO_DIRECTION} {INPUT}'
+    'define_attribute {p:key_n[2]} {PAP_IO_LOC} {J17}'
+    'define_attribute {p:key_n[2]} {PAP_IO_VCCIO} {3.3}'
+    'define_attribute {p:key_n[2]} {PAP_IO_STANDARD} {LVCMOS33}'
+    'define_attribute {p:key_n[2]} {PAP_IO_NONE} {TRUE}'
+    'define_attribute {p:key_n[3]} {PAP_IO_DIRECTION} {INPUT}'
+    'define_attribute {p:key_n[3]} {PAP_IO_LOC} {K16}'
+    'define_attribute {p:key_n[3]} {PAP_IO_VCCIO} {3.3}'
+    'define_attribute {p:key_n[3]} {PAP_IO_STANDARD} {LVCMOS33}'
+    'define_attribute {p:key_n[3]} {PAP_IO_NONE} {TRUE}'
+    'define_attribute {p:mode_led[0]} {PAP_IO_DIRECTION} {OUTPUT}'
+    'define_attribute {p:mode_led[0]} {PAP_IO_LOC} {C5}'
+    'define_attribute {p:mode_led[0]} {PAP_IO_VCCIO} {3.3}'
+    'define_attribute {p:mode_led[0]} {PAP_IO_STANDARD} {LVCMOS33}'
+    'define_attribute {p:mode_led[0]} {PAP_IO_DRIVE} {4}'
+    'define_attribute {p:mode_led[0]} {PAP_IO_NONE} {TRUE}'
+    'define_attribute {p:mode_led[0]} {PAP_IO_SLEW} {SLOW}'
+    'define_attribute {p:mode_led[1]} {PAP_IO_DIRECTION} {OUTPUT}'
+    'define_attribute {p:mode_led[1]} {PAP_IO_LOC} {A5}'
+    'define_attribute {p:mode_led[1]} {PAP_IO_VCCIO} {3.3}'
+    'define_attribute {p:mode_led[1]} {PAP_IO_STANDARD} {LVCMOS33}'
+    'define_attribute {p:mode_led[1]} {PAP_IO_DRIVE} {4}'
+    'define_attribute {p:mode_led[1]} {PAP_IO_NONE} {TRUE}'
+    'define_attribute {p:mode_led[1]} {PAP_IO_SLEW} {SLOW}'
+    'define_attribute {p:mode_led[2]} {PAP_IO_DIRECTION} {OUTPUT}'
+    'define_attribute {p:mode_led[2]} {PAP_IO_LOC} {F7}'
+    'define_attribute {p:mode_led[2]} {PAP_IO_VCCIO} {3.3}'
+    'define_attribute {p:mode_led[2]} {PAP_IO_STANDARD} {LVCMOS33}'
+    'define_attribute {p:mode_led[2]} {PAP_IO_DRIVE} {4}'
+    'define_attribute {p:mode_led[2]} {PAP_IO_NONE} {TRUE}'
+    'define_attribute {p:mode_led[2]} {PAP_IO_SLEW} {SLOW}'
+    'define_attribute {p:mode_led[3]} {PAP_IO_DIRECTION} {OUTPUT}'
+    'define_attribute {p:mode_led[3]} {PAP_IO_LOC} {F8}'
+    'define_attribute {p:mode_led[3]} {PAP_IO_VCCIO} {3.3}'
+    'define_attribute {p:mode_led[3]} {PAP_IO_STANDARD} {LVCMOS33}'
+    'define_attribute {p:mode_led[3]} {PAP_IO_DRIVE} {4}'
+    'define_attribute {p:mode_led[3]} {PAP_IO_NONE} {TRUE}'
+    'define_attribute {p:mode_led[3]} {PAP_IO_SLEW} {SLOW}'
+)
+
 $clocksAndGroups = @(
     '# Clocks (Route-A 1080p60 Dual-Camera: independent domains grouped asynchronously; all intra-domain & HDMI SDR paths strictly timed)'
     'create_clock -name {sys_clk} [get_ports {sys_clk}] -period {20.000} -waveform {0.000 10.000}'
@@ -138,7 +195,7 @@ $clocksAndGroups = @(
 )
 
 $fdcFile = Join-Path $run 'dual_cam_1080p_route_a.fdc'
-($hdmiPins + $hdmiRegs + $cam0Pins + $cam1Pins + $ddrAndLedPins + $clocksAndGroups) |
+($hdmiPins + $hdmiRegs + $cam0Pins + $cam1Pins + $ddrAndLedPins + $step5IoPins + $clocksAndGroups) |
     Set-Content -LiteralPath $fdcFile -Encoding ascii
 
 $params = @()
@@ -238,7 +295,7 @@ if (!$SkipBitstream) {
         $settings['Unused IO Status'] -notin @('PULLDOWN','PULLDW')) {
         throw "Bit safety setting mismatch: $($settings | ConvertTo-Json -Compress)"
     }
-    $artifact = Join-Path $run 'FPGA_v1_DUAL_CAM_1080P_OSD_ROUTE_A.sbit'
+    $artifact = Join-Path $run 'FPGA_v1_DUAL_CAM_1080P_STEP5_ROUTE_A.sbit'
     Copy-Item -LiteralPath $bits[0].FullName -Destination $artifact
     $artifactInfo = [ordered]@{
         path = $artifact

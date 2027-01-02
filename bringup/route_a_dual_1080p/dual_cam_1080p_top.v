@@ -31,10 +31,13 @@ module dual_cam_1080p_top #(
     parameter integer LIMIT_GAIN = 0,
     parameter integer CAPTURE_ON_NEGEDGE = 1,
     parameter integer ENABLE_OSD = 1,
-    parameter integer OSD_SEC_CYCLES = 50000000
+    parameter integer OSD_SEC_CYCLES = 50000000,
+    parameter integer KEY_DEB_CYCLES = 1000000
 ) (
     input wire sys_clk,
+    input wire [3:0] key_n,
     output wire [3:0] status_led,
+    output wire [3:0] mode_led,
 
     // CAM0 / FRONT (cmos1_*, T12 PCLK, right lens -> top-left 1280x720)
     input wire cmos1_pclk,
@@ -317,10 +320,12 @@ module dual_cam_1080p_top #(
         .last_loss()
     );
 
-    wire ddr_power_n, ddr_session_n, pixel_reset_n;
+    wire ddr_power_n, ddr_session_n, pixel_reset_n, launch_reset_n;
     reset_sync u_ddr_power (.clk(ddr_clk), .async_reset_n(sys_reset_n), .reset_n(ddr_power_n));
     reset_sync u_ddr_session (.clk(ddr_clk), .async_reset_n(session_reset_n), .reset_n(ddr_session_n));
     reset_sync u_pixel_session (.clk(pix_clk), .async_reset_n(session_reset_n), .reset_n(pixel_reset_n));
+    // Dedicated low-fanout reset sync right next to HDMI IOL launch registers for clean recovery slack.
+    reset_sync u_launch_reset (.clk(pix_clk), .async_reset_n(session_reset_n), .reset_n(launch_reset_n));
 
     reg previous_live;
     reg [31:0] epoch;
@@ -494,7 +499,8 @@ module dual_cam_1080p_top #(
         .V_BACK(V_BACK),
         .ENABLE_CAM1(1),
         .RETAIN_NATIVE_ON_SESSION_RESET(0),
-        .SLOTS_PER_CAM(3)
+        .SLOTS_PER_CAM(3),
+        .OUTPUT_PIPE(1)
     ) u_core (
         .ddr_clk(ddr_clk),
         .pixel_clk(pix_clk),
@@ -635,15 +641,92 @@ module dual_cam_1080p_top #(
         .st_cam1_alive(osd_st_c1_alive)
     );
 
+    // Step 5: 4-key debouncer -> real-time ISP (RAW/GRAY/GAUSS/SOBEL/EDGE+, FULL/SPLIT)
+    //         -> in-video ADAS warning overlay (SAFE/FCW/BSW/RCW) -> 1080p OSD dashboard.
+    wire [2:0] key_isp_mode, active_isp_mode;
+    wire       key_isp_split, active_isp_split;
+    wire [1:0] key_warn_mode, active_warn_mode;
+    wire       key_warn_blink, key_ack_led;
+
+    key_ctrl #(
+        .DEB_CYCLES(KEY_DEB_CYCLES)
+    ) u_keys (
+        .sys_clk(sys_clk),
+        .sys_reset_n(sys_reset_n),
+        .key_n(key_n),
+        .isp_mode(key_isp_mode),
+        .isp_split(key_isp_split),
+        .warn_mode(key_warn_mode),
+        .warn_blink(key_warn_blink),
+        .key_ack_led(key_ack_led)
+    );
+
+    // Zero-logic isolation register between u_core BRAM output mux and u_isp BT.601 adders
+    // so 148.4375 MHz closes cleanly without pulling u_core/scanout BRAMs across the die.
+    reg        pipe0_de    /* synthesis syn_preserve = 1 */;
+    reg        pipe0_hsync /* synthesis syn_preserve = 1 */;
+    reg        pipe0_vsync /* synthesis syn_preserve = 1 */;
+    reg [23:0] pipe0_rgb   /* synthesis syn_preserve = 1 */;
+    always @(posedge pix_clk or negedge pixel_reset_n) begin
+        if (!pixel_reset_n) begin
+            pipe0_de    <= 1'b0;
+            pipe0_hsync <= 1'b0;
+            pipe0_vsync <= 1'b0;
+            pipe0_rgb   <= 24'd0;
+        end else begin
+            pipe0_de    <= core_de;
+            pipe0_hsync <= core_hsync;
+            pipe0_vsync <= core_vsync;
+            pipe0_rgb   <= core_rgb;
+        end
+    end
+
+    wire isp_de, isp_hsync, isp_vsync;
+    wire [23:0] isp_rgb;
+    video_isp_pipeline u_isp (
+        .pix_clk(pix_clk),
+        .pix_rst_n(pixel_reset_n),
+        .isp_mode_async(key_isp_mode),
+        .isp_split_async(key_isp_split),
+        .in_de(pipe0_de),
+        .in_hsync(pipe0_hsync),
+        .in_vsync(pipe0_vsync),
+        .in_rgb(pipe0_rgb),
+        .active_isp_mode(active_isp_mode),
+        .active_isp_split(active_isp_split),
+        .out_de(isp_de),
+        .out_hsync(isp_hsync),
+        .out_vsync(isp_vsync),
+        .out_rgb(isp_rgb)
+    );
+
+    wire ov_de, ov_hsync, ov_vsync;
+    wire [23:0] ov_rgb;
+    adas_overlay u_overlay (
+        .pix_clk(pix_clk),
+        .pix_rst_n(pixel_reset_n),
+        .warn_mode_async(key_warn_mode),
+        .warn_blink_async(key_warn_blink),
+        .in_de(isp_de),
+        .in_hsync(isp_hsync),
+        .in_vsync(isp_vsync),
+        .in_rgb(isp_rgb),
+        .active_warn_mode(active_warn_mode),
+        .out_de(ov_de),
+        .out_hsync(ov_hsync),
+        .out_vsync(ov_vsync),
+        .out_rgb(ov_rgb)
+    );
+
     wire osd_de, osd_hsync, osd_vsync;
     wire [23:0] osd_rgb;
     osd_dashboard #(.ENABLE_OSD(ENABLE_OSD), .CAM0_EV_TRIM(CAM0_EV_TRIM)) u_osd (
         .pix_clk(pix_clk),
         .pix_rst_n(pixel_reset_n),
-        .in_de(core_de),
-        .in_hsync(core_hsync),
-        .in_vsync(core_vsync),
-        .in_rgb(core_rgb),
+        .in_de(ov_de),
+        .in_hsync(ov_hsync),
+        .in_vsync(ov_vsync),
+        .in_rgb(ov_rgb),
         .cam0_cap_fps_bcd(osd_c0_cap_fps),
         .cam0_ddr_fps_bcd(osd_c0_ddr_fps),
         .cam0_disp_fps_bcd(osd_c0_disp_fps),
@@ -668,6 +751,9 @@ module dual_cam_1080p_top #(
         .st_tx_ready(osd_st_tx),
         .st_cam0_alive(osd_st_c0_alive),
         .st_cam1_alive(osd_st_c1_alive),
+        .isp_mode(active_isp_mode),
+        .isp_split(active_isp_split),
+        .warn_mode(active_warn_mode),
         .out_de(osd_de),
         .out_hsync(osd_hsync),
         .out_vsync(osd_vsync),
@@ -679,8 +765,8 @@ module dual_cam_1080p_top #(
     reg pipe1_hsync /* synthesis syn_preserve = 1 */;
     reg pipe1_vsync /* synthesis syn_preserve = 1 */;
     reg [23:0] pipe1_rgb /* synthesis syn_preserve = 1 */;
-    always @(posedge pix_clk or negedge pixel_reset_n) begin
-        if (!pixel_reset_n) begin
+    always @(posedge pix_clk or negedge launch_reset_n) begin
+        if (!launch_reset_n) begin
             pipe1_de <= 1'b0;
             pipe1_hsync <= 1'b0;
             pipe1_vsync <= 1'b0;
@@ -696,7 +782,7 @@ module dual_cam_1080p_top #(
     wire [23:0] hdmi_rgb;
     hdmi_sdr_launch u_launch (
         .pixel_clk(pix_clk),
-        .pixel_reset_n(pixel_reset_n),
+        .pixel_reset_n(launch_reset_n),
         .video_de(pipe1_de),
         .video_hsync(pipe1_hsync),
         .video_vsync(pipe1_vsync),
@@ -733,6 +819,16 @@ module dual_cam_1080p_top #(
     assign status_led[1] = cam0_configured;
     assign status_led[2] = cam1_configured;
     assign status_led[3] = pub_blink_sys;
+
+    // Extended interactive indicator LEDs (LED5..LED8 = C5/A5/F7/F8, active high):
+    //   LED5 (C5): Hardware ISP active (GRAY / GAUSS / SOBEL / EDGE+)
+    //   LED6 (A5): Split-screen RAW|ISP comparison active
+    //   LED7 (F7): ADAS warning / fault alert (~4 Hz blink when FCW/BSW/RCW or fault)
+    //   LED8 (F8): Key-press debounce acknowledge flash (150 ms)
+    assign mode_led[0] = (key_isp_mode != 3'd0);
+    assign mode_led[1] = key_isp_split;
+    assign mode_led[2] = ((key_warn_mode != 2'd0) || fault_sys) && key_warn_blink;
+    assign mode_led[3] = key_ack_led;
 
     DDR3_50H u_DDR3_50H (
         .ref_clk(sys_clk),

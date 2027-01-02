@@ -85,8 +85,11 @@ module display_row_mailbox #(
         .wr_addr((write_state == WR_HEADER) ? HEADER_ADDR : written[8:0]), .wr_en(write_header || write_beat),
         .wr_clk(write_clk), .wr_clk_en(1'b1), .wr_rst(!write_reset_n),
         .wr_byte_en(4'b1111), .wr_addr_strobe(1'b0),
+        // Enable BRAM read whenever the mailbox owns the read side (header fetch or held line);
+        // pixel_valid/pixel_rgb565 still gate strictly on read_pixel, keeping output bit-exact
+        // while removing the multi-level line_desc/scan_y comparator from all 32 BRAM CEB pins.
         .rd_data(read_data), .rd_addr(read_header ? HEADER_ADDR : pixel_x[12:4]),
-        .rd_clk(pixel_clk), .rd_clk_en(read_header || read_pixel), .rd_rst(!pixel_reset_n),
+        .rd_clk(pixel_clk), .rd_clk_en(read_header || line_valid), .rd_rst(!pixel_reset_n),
         .rd_oce(1'b1), .rd_addr_strobe(1'b0)
     );
 

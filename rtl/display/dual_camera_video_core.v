@@ -17,7 +17,8 @@ module dual_camera_video_core #(
     parameter integer RETAIN_NATIVE_ON_SESSION_RESET = 0,
     parameter integer SLOTS_PER_CAM = 2,
     parameter integer SLOT_BITS = (SLOTS_PER_CAM > 2) ? 2 : 1,
-    parameter integer TOTAL_SLOTS = 2 * SLOTS_PER_CAM
+    parameter integer TOTAL_SLOTS = 2 * SLOTS_PER_CAM,
+    parameter integer OUTPUT_PIPE = 0
 ) (
     input wire ddr_clk, pixel_clk, reset_n, ddr_ready,
     input wire transport_reset_n, transport_link_ready, transport_admit,
@@ -130,7 +131,8 @@ module dual_camera_video_core #(
         .hsync(scan_hsync), .vsync(scan_vsync), .frame_prepare(frame_prepare), .frame_start(frame_start)
     );
     dual_camera_scanout #(.FRAME_WIDTH(FRAME_WIDTH), .FRAME_HEIGHT(FRAME_HEIGHT),
-                          .ENABLE_CAM1(ENABLE_CAM1), .SLOT_BITS(SLOT_BITS)) scanout (
+                          .ENABLE_CAM1(ENABLE_CAM1), .SLOT_BITS(SLOT_BITS),
+                          .OUTPUT_PIPE(OUTPUT_PIPE)) scanout (
         .ddr_clk(ddr_clk), .pixel_clk(pixel_clk), .reset_n(reset_n), .ddr_ready(ddr_ready),
         .shared_fault(shared_fault), .display_valid(display_valid), .display_slot(display_slot),
         .display_epoch(display_epoch), .display_frame_id(display_frame_id),

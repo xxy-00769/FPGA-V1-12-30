@@ -70,17 +70,21 @@ module ddr_native_burst (
     wire read_beat = enabled && axi_rvalid && read_slot;
     wire last_beat = index == len;
     wire unexpected = (axi_wready && !write_slot) || (axi_rvalid && !read_slot);
+    // In IDLE/FILL/DELIVER/REPORT, write_slot and read_slot are always 0, so unexpected
+    // reduces identically to (axi_wready || axi_rvalid) without pulling axi_awvalid/axi_awready
+    // into rd_valid -> arbiter/bad_read -> arb_fault.
+    wire unexpected_non_bus = axi_wready || axi_rvalid;
     wire [10:0] row_end = {1'b0, cmd_addr[9:0]} +
         (({7'b0, cmd_len} + 11'd1) << 3);
     // Restrict the first adapter to aligned transfers within one 1024-unit row.
     wire invalid_address = cmd_addr[2:0] != 0 || row_end > 11'd1024;
 
-    assign cmd_ready = enabled && state == IDLE && !cancel && !unexpected;
-    assign wr_ready = enabled && state == FILL && !cancel && !unexpected;
-    assign rd_valid = enabled && state == DELIVER && !cancel && !unexpected;
+    assign cmd_ready = enabled && state == IDLE && !cancel && !unexpected_non_bus;
+    assign wr_ready = enabled && state == FILL && !cancel && !unexpected_non_bus;
+    assign rd_valid = enabled && state == DELIVER && !cancel && !unexpected_non_bus;
     assign rd_data = rd_valid ? data_buffer[index] : 256'd0;
     assign rd_last = rd_valid && last_beat;
-    assign result_valid = enabled && state == REPORT && !unexpected;
+    assign result_valid = enabled && state == REPORT && !unexpected_non_bus;
     assign axi_awvalid = enabled && state == AW;
     assign axi_arvalid = enabled && state == AR;
     assign axi_awaddr = address;

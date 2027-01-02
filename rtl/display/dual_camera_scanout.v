@@ -6,7 +6,8 @@ module dual_camera_scanout #(
     parameter integer FRAME_WIDTH = 1280,
     parameter integer FRAME_HEIGHT = 720,
     parameter integer ENABLE_CAM1 = 1,
-    parameter integer SLOT_BITS = 1
+    parameter integer SLOT_BITS = 1,
+    parameter integer OUTPUT_PIPE = 0
 ) (
     input  wire                   ddr_clk,
     input  wire                   pixel_clk,
@@ -42,9 +43,9 @@ module dual_camera_scanout #(
     input  wire        scan_vsync,
     input  wire        frame_prepare,
     input  wire        frame_start,
-    output reg         video_de,
-    output reg         video_hsync,
-    output reg         video_vsync,
+    output wire        video_de,
+    output wire        video_hsync,
+    output wire        video_vsync,
     output wire [15:0] video_rgb565,
     output wire        video_camera_valid,
     output reg  [1:0]  missing_line,
@@ -211,9 +212,56 @@ module dual_camera_scanout #(
     wire rear_use = may_scan && rear_window && px_live[1] &&
                     (rear_first ? rear_has_row : line_selected[1] && matching_line[rear_bank]);
     reg [1:0] video_bank;
+    reg       video_de_s0, video_hsync_s0, video_vsync_s0;
 
-    assign video_camera_valid = video_de && pixel_valid[video_bank];
-    assign video_rgb565 = video_camera_valid ? pixel_data[video_bank] : 16'd0;
+    // Optional per-bank output register stage (OUTPUT_PIPE=1) isolates each bank's BRAM + 16:1
+    // local lane mux from the cross-die 4:1 bank mux for comfortable 148.4375 MHz closure.
+    generate if (OUTPUT_PIPE) begin : out_pipe
+        reg [15:0] pixel_data_r0 /* synthesis syn_preserve = 1 */;
+        reg [15:0] pixel_data_r1 /* synthesis syn_preserve = 1 */;
+        reg [15:0] pixel_data_r2 /* synthesis syn_preserve = 1 */;
+        reg [15:0] pixel_data_r3 /* synthesis syn_preserve = 1 */;
+        reg [3:0]  pixel_valid_r;
+        reg [1:0]  video_bank_r;
+        reg        video_de_r, video_hsync_r, video_vsync_r;
+        always @(posedge pixel_clk or negedge pixel_reset_n) begin
+            if (!pixel_reset_n) begin
+                pixel_data_r0 <= 16'd0;
+                pixel_data_r1 <= 16'd0;
+                pixel_data_r2 <= 16'd0;
+                pixel_data_r3 <= 16'd0;
+                pixel_valid_r <= 4'd0;
+                video_bank_r  <= 2'd0;
+                video_de_r    <= 1'b0;
+                video_hsync_r <= 1'b0;
+                video_vsync_r <= 1'b0;
+            end else begin
+                pixel_data_r0 <= pixel_data[0];
+                pixel_data_r1 <= pixel_data[1];
+                pixel_data_r2 <= pixel_data[2];
+                pixel_data_r3 <= pixel_data[3];
+                pixel_valid_r <= pixel_valid;
+                video_bank_r  <= video_bank;
+                video_de_r    <= video_de_s0;
+                video_hsync_r <= video_hsync_s0;
+                video_vsync_r <= video_vsync_s0;
+            end
+        end
+        wire [15:0] mux_rgb565 = (video_bank_r == 2'd0) ? pixel_data_r0 :
+                                 (video_bank_r == 2'd1) ? pixel_data_r1 :
+                                 (video_bank_r == 2'd2) ? pixel_data_r2 : pixel_data_r3;
+        assign video_de           = video_de_r;
+        assign video_hsync        = video_hsync_r;
+        assign video_vsync        = video_vsync_r;
+        assign video_camera_valid = video_de_r && pixel_valid_r[video_bank_r];
+        assign video_rgb565       = video_camera_valid ? mux_rgb565 : 16'd0;
+    end else begin : out_direct
+        assign video_de           = video_de_s0;
+        assign video_hsync        = video_hsync_s0;
+        assign video_vsync        = video_vsync_s0;
+        assign video_camera_valid = video_de_s0 && pixel_valid[video_bank];
+        assign video_rgb565       = video_camera_valid ? pixel_data[video_bank] : 16'd0;
+    end endgenerate
 
     // The accepted RAM request becomes the output pixel on this same edge.
     genvar s;
@@ -297,14 +345,14 @@ module dual_camera_scanout #(
             line_bank <= 0;
             line_selected <= 0;
             video_bank <= 0;
-            video_de <= 0;
-            video_hsync <= 0;
-            video_vsync <= 0;
+            video_de_s0 <= 0;
+            video_hsync_s0 <= 0;
+            video_vsync_s0 <= 0;
             missing_line <= 0;
         end else begin
-            video_de <= scan_de;
-            video_hsync <= scan_hsync;
-            video_vsync <= scan_vsync;
+            video_de_s0 <= scan_de;
+            video_hsync_s0 <= scan_hsync;
+            video_vsync_s0 <= scan_vsync;
             video_bank <= rear_use ? rear_bank : front_bank;
             missing_line <= {rear_first && may_scan && px_live[1] && !rear_use,
                              front_first && may_scan && px_live[0] && !front_use};

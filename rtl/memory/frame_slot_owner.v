@@ -68,7 +68,6 @@ module frame_slot_owner #(
         wire oldest_2 = cont3[2] && (!cont3[0] || !older_02) && (!cont3[1] || !older_12);
         assign candidate = oldest_2 ? 2'd2 : (oldest_1 ? 2'd1 : 2'd0);
         assign start_slot = free_slot[0] ? 2'd0 : (free_slot[1] ? 2'd1 : 2'd2);
-        assign display_slot = showing[2] ? 2'd2 : (showing[1] ? 2'd1 : 2'd0);
         assign pend_superseded[0] = pend3[0] && ((pend3[1] && older_01) || (pend3[2] && older_02));
         assign pend_superseded[1] = pend3[1] && ((pend3[0] && !older_01) || (pend3[2] && older_12));
         assign pend_superseded[2] = pend3[2] && ((pend3[0] && !older_02) || (pend3[1] && !older_12));
@@ -77,9 +76,18 @@ module frame_slot_owner #(
         assign pend3 = 3'b000;
         assign candidate = (&contenders) ? (!older_01) : contenders[1];
         assign start_slot = !free_slot[0];
-        assign display_slot = showing[1];
         assign pend_superseded = 3'b000;
     end endgenerate
+
+    // Cycle-exact FF mirror of the active DISPLAYING slot descriptor so display_owned,
+    // display_slot, display_epoch, display_frame_id and display_valid drive frame_row_reader
+    // directly from flip-flops instead of 3-slot combinational state decoders & 64-bit muxes.
+    reg                 disp_owned_r;
+    reg [SLOT_BITS-1:0] disp_slot_r;
+    reg [31:0]          disp_epoch_r;
+    reg [31:0]          disp_frame_id_r;
+    reg                 disp_inv_r;
+    wire                disp_live = !disp_inv_r && !invalidate && disp_epoch_r == active_epoch;
 
     wire boundary_idle = display_boundary && display_idle;
     wire acquire_display = boundary_idle && contenders[candidate] && pending[candidate];
@@ -89,10 +97,11 @@ module frame_slot_owner #(
     assign start_granted = reset_n && frame_start && !invalidate &&
                            slot_available && !(|duplicate_start);
     assign start_dropped = reset_n && frame_start && !start_granted;
-    assign display_owned = |showing;
-    assign display_valid = reset_n && display_owned && live[display_slot];
-    assign display_epoch = epoch[display_slot];
-    assign display_frame_id = frame_id[display_slot];
+    assign display_owned = disp_owned_r;
+    assign display_slot = disp_slot_r;
+    assign display_valid = reset_n && disp_owned_r && disp_live;
+    assign display_epoch = disp_epoch_r;
+    assign display_frame_id = disp_frame_id_r;
 
     always @(posedge clk or negedge reset_n) begin
         if (!reset_n) begin
@@ -100,6 +109,11 @@ module frame_slot_owner #(
             older_02        <= 1'b1;
             older_12        <= 1'b1;
             display_updated <= 1'b0;
+            disp_owned_r    <= 1'b0;
+            disp_slot_r     <= {SLOT_BITS{1'b0}};
+            disp_epoch_r    <= 32'd0;
+            disp_frame_id_r <= 32'd0;
+            disp_inv_r      <= 1'b0;
         end else begin
             if (start_granted) begin
                 if (start_slot == {SLOT_BITS{1'b0}}) begin
@@ -114,6 +128,21 @@ module frame_slot_owner #(
                 end
             end
             display_updated <= acquire_display;
+            if (acquire_display) begin
+                disp_owned_r    <= 1'b1;
+                disp_slot_r     <= candidate;
+                disp_epoch_r    <= epoch[candidate];
+                disp_frame_id_r <= frame_id[candidate];
+                disp_inv_r      <= 1'b0;
+            end else if (release_display) begin
+                disp_owned_r    <= 1'b0;
+                disp_slot_r     <= {SLOT_BITS{1'b0}};
+                disp_epoch_r    <= 32'd0;
+                disp_frame_id_r <= 32'd0;
+                disp_inv_r      <= 1'b0;
+            end else if (disp_owned_r && !disp_live) begin
+                disp_inv_r      <= 1'b1;
+            end
         end
     end
 

@@ -43,12 +43,27 @@ module rgb565_beat_pack #(
     assign beat_valid = enabled && beat_pending;
     assign beat_last = beat_valid && raster_done;
 
+    // Gate beat_data lane registers on local state only (next_x advances solely on valid
+    // pixel_fire && coord_ok && !abort, so overwriting the active unadvanced lane is harmless
+    // while removing the 12-level arb_fault/pixel_ready chain from all 256 beat_data CE pins).
+    // Invariant: beat_pending can only be 1 when next_x[3:0] == 4'd0, so lanes 1..15 never
+    // need beat_ready at all; lane 0 allows simultaneous beat handoff + next beat pixel 0.
+    wire lane0_write_en  = active && !raster_done && (!beat_pending || beat_ready);
+    wire lane1p_write_en = active && !raster_done && !beat_pending;
+
     genvar i;
     generate for (i = 0; i < 16; i = i + 1) begin : rgb_lane
         localparam [3:0] LANE = i;
-        always @(posedge clk) begin
-            if (pixel_fire && coord_ok && next_x[3:0] == LANE)
-                beat_data[16*i +: 16] <= pixel_data;
+        if (i == 0) begin : l0
+            always @(posedge clk) begin
+                if (lane0_write_en && next_x[3:0] == 4'd0)
+                    beat_data[15:0] <= pixel_data;
+            end
+        end else begin : l1p
+            always @(posedge clk) begin
+                if (lane1p_write_en && next_x[3:0] == LANE)
+                    beat_data[16*i +: 16] <= pixel_data;
+            end
         end
     end endgenerate
 

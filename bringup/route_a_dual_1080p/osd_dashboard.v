@@ -50,6 +50,10 @@ module osd_dashboard #(
     input  wire        st_cam0_alive,
     input  wire        st_cam1_alive,
 
+    input  wire [2:0]  isp_mode,
+    input  wire        isp_split,
+    input  wire [1:0]  warn_mode,
+
     output reg         out_de,
     output reg         out_hsync,
     output reg         out_vsync,
@@ -584,28 +588,57 @@ module osd_dashboard #(
                                 default: dec_ascii = " ";
                             endcase
                         end
-                        5'd15: begin // HDMI : MS7210  RGB888
-                            dec_fg = (p0_col >= 6'd9) ? COL_WHITE : COL_MUTED;
+                        5'd15: begin // ISP  : RAW   / FULL (live hardware ISP & split indicator)
+                            if (p0_col >= 6'd9 && p0_col <= 6'd13)
+                                dec_fg = (isp_mode == 3'd0) ? COL_WHITE : COL_CYAN;
+                            else if (p0_col >= 6'd17 && p0_col <= 6'd21)
+                                dec_fg = isp_split ? COL_AMBER : COL_GREEN;
+                            else
+                                dec_fg = COL_MUTED;
                             case (p0_col)
-                                6'd2:  dec_ascii = "H"; 6'd3:  dec_ascii = "D"; 6'd4:  dec_ascii = "M";
-                                6'd5:  dec_ascii = "I"; 6'd7:  dec_ascii = ":"; 6'd9:  dec_ascii = "M";
-                                6'd10: dec_ascii = "S"; 6'd11: dec_ascii = "7"; 6'd12: dec_ascii = "2";
-                                6'd13: dec_ascii = "1"; 6'd14: dec_ascii = "0"; 6'd17: dec_ascii = "R";
-                                6'd18: dec_ascii = "G"; 6'd19: dec_ascii = "B"; 6'd20: dec_ascii = "8";
-                                6'd21: dec_ascii = "8"; 6'd22: dec_ascii = "8";
+                                6'd2:  dec_ascii = "I"; 6'd3:  dec_ascii = "S"; 6'd4:  dec_ascii = "P";
+                                6'd7:  dec_ascii = ":";
+                                6'd9:  dec_ascii = (isp_mode == 3'd0) ? "R" :
+                                                   (isp_mode == 3'd1) ? "G" :
+                                                   (isp_mode == 3'd2) ? "G" :
+                                                   (isp_mode == 3'd3) ? "S" : "E";
+                                6'd10: dec_ascii = (isp_mode == 3'd0) ? "A" :
+                                                   (isp_mode == 3'd1) ? "R" :
+                                                   (isp_mode == 3'd2) ? "A" :
+                                                   (isp_mode == 3'd3) ? "O" : "D";
+                                6'd11: dec_ascii = (isp_mode == 3'd0) ? "W" :
+                                                   (isp_mode == 3'd1) ? "A" :
+                                                   (isp_mode == 3'd2) ? "U" :
+                                                   (isp_mode == 3'd3) ? "B" : "G";
+                                6'd12: dec_ascii = (isp_mode == 3'd0) ? " " :
+                                                   (isp_mode == 3'd1) ? "Y" :
+                                                   (isp_mode == 3'd2) ? "S" :
+                                                   (isp_mode == 3'd3) ? "E" : "E";
+                                6'd13: dec_ascii = (isp_mode == 3'd2) ? "S" :
+                                                   (isp_mode == 3'd3) ? "L" :
+                                                   (isp_mode == 3'd4) ? "+" : " ";
+                                6'd15: dec_ascii = "/";
+                                6'd17: dec_ascii = isp_split ? "S" : "F";
+                                6'd18: dec_ascii = isp_split ? "P" : "U";
+                                6'd19: dec_ascii = isp_split ? "L" : "L";
+                                6'd20: dec_ascii = isp_split ? "I" : "L";
+                                6'd21: dec_ascii = isp_split ? "T" : " ";
                                 default: dec_ascii = " ";
                             endcase
                         end
-                        5'd17: begin // BUILD: ROUTE-A STEP4B
-                            dec_fg = (p0_col >= 6'd9) ? COL_CYAN : COL_MUTED;
+                        5'd17: begin // K1:ISP K2:WRN K3:SPL K4:RST
+                            dec_fg = (p0_col == 6'd2 || p0_col == 6'd3 || p0_col == 6'd9 || p0_col == 6'd10 ||
+                                      p0_col == 6'd16 || p0_col == 6'd17 || p0_col == 6'd23 || p0_col == 6'd24) ?
+                                     COL_CYAN : COL_MUTED;
                             case (p0_col)
-                                6'd2:  dec_ascii = "B"; 6'd3:  dec_ascii = "U"; 6'd4:  dec_ascii = "I";
-                                6'd5:  dec_ascii = "L"; 6'd6:  dec_ascii = "D"; 6'd7:  dec_ascii = ":";
-                                6'd9:  dec_ascii = "R"; 6'd10: dec_ascii = "O"; 6'd11: dec_ascii = "U";
-                                6'd12: dec_ascii = "T"; 6'd13: dec_ascii = "E"; 6'd14: dec_ascii = "-";
-                                6'd15: dec_ascii = "A"; 6'd17: dec_ascii = "S"; 6'd18: dec_ascii = "T";
-                                6'd19: dec_ascii = "E"; 6'd20: dec_ascii = "P"; 6'd21: dec_ascii = "4";
-                                6'd22: dec_ascii = "B";
+                                6'd2:  dec_ascii = "K"; 6'd3:  dec_ascii = "1"; 6'd4:  dec_ascii = ":";
+                                6'd5:  dec_ascii = "I"; 6'd6:  dec_ascii = "S"; 6'd7:  dec_ascii = "P";
+                                6'd9:  dec_ascii = "K"; 6'd10: dec_ascii = "2"; 6'd11: dec_ascii = ":";
+                                6'd12: dec_ascii = "W"; 6'd13: dec_ascii = "R"; 6'd14: dec_ascii = "N";
+                                6'd16: dec_ascii = "K"; 6'd17: dec_ascii = "3"; 6'd18: dec_ascii = ":";
+                                6'd19: dec_ascii = "S"; 6'd20: dec_ascii = "P"; 6'd21: dec_ascii = "L";
+                                6'd23: dec_ascii = "K"; 6'd24: dec_ascii = "4"; 6'd25: dec_ascii = ":";
+                                6'd26: dec_ascii = "R"; 6'd27: dec_ascii = "S"; 6'd28: dec_ascii = "T";
                                 default: dec_ascii = " ";
                             endcase
                         end
@@ -632,9 +665,16 @@ module osd_dashboard #(
                         default: dec_ascii = " ";
                     endcase
                 end else if (p0_warn_box) begin
-                    dec_bg = p0_warn_border ? (st_fault ? COL_RED : COL_GREEN) :
-                                              (st_fault ? COL_ERRBG : COL_SAFEBG);
-                    dec_fg = st_fault ? COL_RED : COL_GREEN;
+                    if (st_fault || warn_mode == 2'd1 || warn_mode == 2'd3) begin
+                        dec_bg = p0_warn_border ? COL_RED : COL_ERRBG;
+                        dec_fg = COL_RED;
+                    end else if (warn_mode == 2'd2) begin
+                        dec_bg = p0_warn_border ? COL_AMBER : COL_HDR3;
+                        dec_fg = COL_AMBER;
+                    end else begin
+                        dec_bg = p0_warn_border ? COL_GREEN : COL_SAFEBG;
+                        dec_fg = COL_GREEN;
+                    end
                     if (p0_warn_txt) begin
                         if (st_fault) begin
                             case (p0_col)
@@ -644,6 +684,35 @@ module osd_dashboard #(
                                 6'd19: dec_ascii = "L"; 6'd20: dec_ascii = "T"; 6'd22: dec_ascii = "[";
                                 6'd23: dec_ascii = "C"; 6'd24: dec_ascii = "H"; 6'd25: dec_ascii = "E";
                                 6'd26: dec_ascii = "C"; 6'd27: dec_ascii = "K"; 6'd28: dec_ascii = "]";
+                                default: dec_ascii = " ";
+                            endcase
+                        end else if (warn_mode == 2'd1) begin // FCW WARN: [ FRONT ! ]
+                            case (p0_col)
+                                6'd8:  dec_ascii = "F"; 6'd9:  dec_ascii = "C"; 6'd10: dec_ascii = "W";
+                                6'd12: dec_ascii = "W"; 6'd13: dec_ascii = "A"; 6'd14: dec_ascii = "R";
+                                6'd15: dec_ascii = "N"; 6'd16: dec_ascii = ":"; 6'd18: dec_ascii = "[";
+                                6'd20: dec_ascii = "F"; 6'd21: dec_ascii = "R"; 6'd22: dec_ascii = "O";
+                                6'd23: dec_ascii = "N"; 6'd24: dec_ascii = "T"; 6'd26: dec_ascii = "!";
+                                6'd28: dec_ascii = "]";
+                                default: dec_ascii = " ";
+                            endcase
+                        end else if (warn_mode == 2'd2) begin // BSW WARN: [ BLIND ! ]
+                            case (p0_col)
+                                6'd8:  dec_ascii = "B"; 6'd9:  dec_ascii = "S"; 6'd10: dec_ascii = "W";
+                                6'd12: dec_ascii = "W"; 6'd13: dec_ascii = "A"; 6'd14: dec_ascii = "R";
+                                6'd15: dec_ascii = "N"; 6'd16: dec_ascii = ":"; 6'd18: dec_ascii = "[";
+                                6'd20: dec_ascii = "B"; 6'd21: dec_ascii = "L"; 6'd22: dec_ascii = "I";
+                                6'd23: dec_ascii = "N"; 6'd24: dec_ascii = "D"; 6'd26: dec_ascii = "!";
+                                6'd28: dec_ascii = "]";
+                                default: dec_ascii = " ";
+                            endcase
+                        end else if (warn_mode == 2'd3) begin // RCW WARN: [ REAR  ! ]
+                            case (p0_col)
+                                6'd8:  dec_ascii = "R"; 6'd9:  dec_ascii = "C"; 6'd10: dec_ascii = "W";
+                                6'd12: dec_ascii = "W"; 6'd13: dec_ascii = "A"; 6'd14: dec_ascii = "R";
+                                6'd15: dec_ascii = "N"; 6'd16: dec_ascii = ":"; 6'd18: dec_ascii = "[";
+                                6'd20: dec_ascii = "R"; 6'd21: dec_ascii = "E"; 6'd22: dec_ascii = "A";
+                                6'd23: dec_ascii = "R"; 6'd26: dec_ascii = "!"; 6'd28: dec_ascii = "]";
                                 default: dec_ascii = " ";
                             endcase
                         end else begin
@@ -733,16 +802,19 @@ module osd_dashboard #(
                                 default: dec_ascii = " ";
                             endcase
                         end
-                        5'd13: begin // AI    : FCW / BSW / RCW [RESV]
-                            dec_fg = (p0_col >= 6'd10) ? COL_CYAN : COL_MUTED;
+                        5'd13: begin // AI    : FCW / BSW / RCW [DEMO/RESV]
+                            dec_fg = (p0_col >= 6'd10) ? ((warn_mode != 2'd0) ? COL_AMBER : COL_CYAN) : COL_MUTED;
                             case (p0_col)
                                 6'd2:  dec_ascii = "A"; 6'd3:  dec_ascii = "I"; 6'd8:  dec_ascii = ":";
                                 6'd10: dec_ascii = "F"; 6'd11: dec_ascii = "C"; 6'd12: dec_ascii = "W";
                                 6'd14: dec_ascii = "/"; 6'd16: dec_ascii = "B"; 6'd17: dec_ascii = "S";
                                 6'd18: dec_ascii = "W"; 6'd20: dec_ascii = "/"; 6'd22: dec_ascii = "R";
                                 6'd23: dec_ascii = "C"; 6'd24: dec_ascii = "W"; 6'd26: dec_ascii = "[";
-                                6'd27: dec_ascii = "R"; 6'd28: dec_ascii = "E"; 6'd29: dec_ascii = "S";
-                                6'd30: dec_ascii = "V"; 6'd31: dec_ascii = "]";
+                                6'd27: dec_ascii = (warn_mode != 2'd0) ? "D" : "R";
+                                6'd28: dec_ascii = "E";
+                                6'd29: dec_ascii = (warn_mode != 2'd0) ? "M" : "S";
+                                6'd30: dec_ascii = (warn_mode != 2'd0) ? "O" : "V";
+                                6'd31: dec_ascii = "]";
                                 default: dec_ascii = " ";
                             endcase
                         end

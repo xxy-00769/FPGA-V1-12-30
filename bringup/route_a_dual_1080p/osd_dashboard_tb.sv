@@ -92,6 +92,7 @@ module osd_dashboard_tb;
         .st_cam0_cfg(st_c0_cfg), .st_cam1_cfg(st_c1_cfg),
         .st_ddr_ok(st_ddr_ok), .st_fault(st_fault),
         .st_tx_ready(st_tx), .st_cam0_alive(st_c0_alive), .st_cam1_alive(st_c1_alive),
+        .isp_mode(3'd0), .isp_split(1'b0), .warn_mode(2'd0),
         .out_de(out_de), .out_hsync(out_hsync), .out_vsync(out_vsync), .out_rgb(out_rgb)
     );
 
